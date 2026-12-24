@@ -1,0 +1,82 @@
+---
+import type { PostEntry } from '../../lib/posts';
+import {
+  formatLogDate,
+  getCategoryAura,
+  getPostSlug,
+  getReadingTime,
+  slugifyTaxonomy,
+} from '../../lib/posts';
+import { SITE_CONFIG } from '../../config/site';
+import { getLabels } from '../../config/labels';
+
+interface Props {
+  post: PostEntry;
+  logCode: string;
+}
+
+const { post, logCode } = Astro.props;
+const labels = getLabels(SITE_CONFIG.lang);
+
+const slug = getPostSlug(post.id);
+const href = `/posts/${slug}/`;
+const primaryCategory = post.data.categories[0] ?? 'General';
+const auraColor = getCategoryAura(primaryCategory);
+const categorySlugs = post.data.categories.map((c) => slugifyTaxonomy(c)).join(',');
+const readingMinutes = getReadingTime(post.body ?? '');
+const formattedDate = formatLogDate(post.data.date, 'short');
+const isoDate = formatLogDate(post.data.date, 'iso');
+const shortNum = logCode.replace(/^LOG\./i, '');
+---
+
+<article
+  class="aether-post-card"
+  data-categories={categorySlugs}
+  data-category-primary={slugifyTaxonomy(primaryCategory)}
+>
+  <a
+    href={href}
+    class="group block py-5 px-2 -mx-2 rounded-xl hover:bg-[var(--bg-slab)]/80 transition-colors"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-mono-meta text-xs text-[var(--text-muted)] mb-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="font-semibold text-[var(--accent-primary-ink)] shrink-0">{shortNum}</span>
+        <span aria-hidden="true">·</span>
+        <span class="inline-flex items-center gap-1.5 text-[var(--text-secondary)] min-w-0">
+          <span
+            class="w-1.5 h-1.5 rounded-full shrink-0"
+            style={`background-color: ${auraColor};`}
+            aria-hidden="true"
+          ></span>
+          <span class="truncate">{primaryCategory}</span>
+        </span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0 whitespace-nowrap">
+        <time datetime={isoDate}>{formattedDate}</time>
+        <span aria-hidden="true">·</span>
+        <span>{labels.common.readingTime(readingMinutes)}</span>
+      </div>
+    </div>
+
+    <div class="flex items-start justify-between gap-4">
+      <div class="min-w-0 space-y-1.5">
+        <h2 class="text-base sm:text-[1.15rem] font-semibold tracking-tight leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent-primary-ink)] transition-colors">
+          {post.data.title}
+        </h2>
+
+        {post.data.description ? (
+          <p class="text-sm text-[var(--text-secondary)] leading-relaxed line-clamp-2 max-w-2xl">
+            {post.data.description}
+          </p>
+        ) : null}
+      </div>
+
+      <span
+        class="hidden sm:inline-block pt-1 font-mono text-sm text-[var(--text-muted)] group-hover:text-[var(--accent-primary-ink)] group-hover:translate-x-0.5 transition-all shrink-0"
+        aria-hidden="true"
+      >
+        →
+      </span>
+    </div>
+  </a>
+</article>

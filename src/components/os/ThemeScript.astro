@@ -1,0 +1,24 @@
+---
+// Runs synchronously before first paint to prevent Dark/Light FOUC
+---
+<script is:inline>
+  (function () {
+    try {
+      var root = document.documentElement;
+      var savedTheme = localStorage.getItem('aether_theme') || 'dark';
+      var resolved = savedTheme;
+      if (savedTheme === 'system') {
+        resolved = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      root.setAttribute('data-theme', resolved);
+
+      var savedFont = localStorage.getItem('aether_font') || 'sans';
+      root.setAttribute('data-font', savedFont);
+
+      var savedAura = localStorage.getItem('aether_aura') || 'on';
+      root.setAttribute('data-aura', savedAura);
+    } catch (_) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  })();
+</script>

@@ -1,0 +1,273 @@
+/* 5LEEPY // AETHER Design System Tokens — Single Source of Truth */
+
+:root {
+  color-scheme: dark;
+
+  /* Core Surfaces (Dark default — never pure #000) */
+  --bg-canvas: #090C12;
+  --bg-slab: #101521;
+  --bg-slab-elevated: #171F2E;
+  --bg-slab-hover: #141B29;
+  --border-hairline: #1F2A3D;
+  --border-strong: #2E3D57;
+  --surface-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 8px 24px rgba(0, 0, 0, 0.22);
+  --surface-shadow-sm: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+  /* Ink Hierarchy (WCAG AA+ >= 7:1 prose, >= 4.5:1 UI/meta) */
+  --text-primary: #E8EDF5;
+  --text-secondary: #9BA8BD;
+  --text-muted: #7C8CA6;
+
+  /* Optical Accents */
+  --accent-primary: #38BDF8;
+  --accent-primary-soft: rgba(56, 189, 248, 0.14);
+  --accent-primary-ink: #7DD3FC;
+
+  /* Dynamic Topic Aura (6%–10% wash only) */
+  --aura-color: #38BDF8;
+  --aura-opacity: 0.085;
+
+  /* Semantic Status Ink (WCAG AA+ verified) */
+  --status-online: #34D399;
+  --status-online-bg: rgba(16, 185, 129, 0.12);
+  --status-online-border: rgba(16, 185, 129, 0.35);
+  --status-container: #A5B4FC;
+  --status-container-bg: rgba(129, 140, 248, 0.14);
+  --status-container-border: rgba(129, 140, 248, 0.35);
+
+  /* Semantic Callouts */
+  --callout-info: #38BDF8;
+  --callout-info-bg: rgba(56, 189, 248, 0.09);
+  --callout-tip: #10B981;
+  --callout-tip-bg: rgba(16, 185, 129, 0.09);
+  --callout-warning: #F59E0B;
+  --callout-warning-bg: rgba(245, 158, 11, 0.10);
+  --callout-danger: #F43F5E;
+  --callout-danger-bg: rgba(244, 63, 94, 0.10);
+
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-reading: var(--font-sans);
+
+  /* Geometry & Layout */
+  --chamfer-size: 12px;
+  --chamfer-sm: 8px;
+  --rail-width: 78px;
+  --telemetry-height: 40px;
+  --reader-measure: 68ch;
+
+  /* Motion */
+  --ease-optical: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Ceramic Paper Light Mode */
+  --bg-canvas: #F2F1EC;
+  --bg-slab: #FFFFFF;
+  --bg-slab-elevated: #ECEAE3;
+  --bg-slab-hover: #F7F6F2;
+  --border-hairline: #E2DFD6;
+  --border-strong: #C9C5B9;
+  --surface-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px rgba(15, 23, 42, 0.03);
+  --surface-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.03);
+
+  /* Ink Hierarchy (WCAG AA+ verified) */
+  --text-primary: #17181A;
+  --text-secondary: #4C515A;
+  --text-muted: #626771;
+
+  /* Optical Accents */
+  --accent-primary: #0369A1;
+  --accent-primary-soft: rgba(3, 105, 161, 0.10);
+  --accent-primary-ink: #075985;
+
+  /* Slightly gentler aura on ceramic paper */
+  --aura-opacity: 0.065;
+
+  /* Semantic Status Ink (WCAG AA+ verified on ceramic paper) */
+  --status-online: #047857;
+  --status-online-bg: rgba(4, 120, 87, 0.09);
+  --status-online-border: rgba(4, 120, 87, 0.32);
+  --status-container: #4338CA;
+  --status-container-bg: rgba(67, 56, 202, 0.09);
+  --status-container-border: rgba(67, 56, 202, 0.32);
+
+  /* Semantic Callouts (darkened for >= 4.5:1 on tinted #FAF9F6) */
+  --callout-info: #0369A1;
+  --callout-info-bg: rgba(3, 105, 161, 0.08);
+  --callout-tip: #047857;
+  --callout-tip-bg: rgba(4, 120, 87, 0.08);
+  --callout-warning: #92400E;
+  --callout-warning-bg: rgba(146, 64, 14, 0.08);
+  --callout-danger: #BE123C;
+  --callout-danger-bg: rgba(190, 18, 60, 0.08);
+}
+
+/* Optional Monospace reading font toggle via Control Center */
+:root[data-font="mono"] {
+  --font-reading: var(--font-mono);
+}
+
+/* Aura disabled via Control Center */
+:root[data-aura="off"] {
+  --aura-opacity: 0;
+}
+
+/* Global canvas and aura wash */
+html {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  overflow-x: hidden;
+}
+
+.aether-aura {
+  position: fixed;
+  top: -120px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1100px, 120vw);
+  height: 360px;
+  border-radius: 9999px;
+  background: radial-gradient(ellipse at center, var(--aura-color) 0%, transparent 68%);
+  opacity: var(--aura-opacity);
+  pointer-events: none;
+  z-index: 0;
+  transition: background 0.55s var(--ease-optical), opacity 0.35s var(--ease-optical);
+}
+
+/* Sleek Layered OS Surfaces (no clipped borders or corner glitches) */
+.aether-slab {
+  position: relative;
+  background-color: var(--bg-slab);
+  border: 1px solid var(--border-hairline);
+  border-radius: 14px;
+  box-shadow: var(--surface-shadow);
+  overflow: hidden;
+  transition: border-color 0.2s var(--ease-optical), background-color 0.2s var(--ease-optical), box-shadow 0.2s var(--ease-optical);
+}
+
+.aether-slab-sm {
+  border-radius: 10px;
+}
+
+.aether-slab-framed {
+  position: relative;
+  background-color: var(--bg-slab);
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  box-shadow: var(--surface-shadow-sm);
+  transition: border-color 0.2s var(--ease-optical), background-color 0.2s var(--ease-optical);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Subtle horizontal optical hairline scan on hero slab */
+@keyframes aetherScan {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(420%); }
+}
+
+.aether-scan-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 24%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--aura-color), transparent);
+  opacity: 0.75;
+  animation: aetherScan 5.5s linear infinite;
+  pointer-events: none;
+}
+
+/* Animated signal beam for Homelab topology */
+@keyframes aetherBeamFlow {
+  from { stroke-dashoffset: 36; }
+  to { stroke-dashoffset: 0; }
+}
+
+.aether-beam {
+  stroke-dasharray: 6 12;
+  animation: aetherBeamFlow 2.2s linear infinite;
+}
+
+/* Subtle focus mode collapse */
+html[data-focus="true"] .aether-focus-hide {
+  display: none !important;
+}
+
+html[data-focus="true"] .aether-main-wrap {
+  margin-left: 0 !important;
+  padding-bottom: 4rem !important;
+}
+
+/* Visible accessible focus rings */
+:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* Optical mono utility */
+.font-mono-meta {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Reduced Motion Guard */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .aether-scan-bar,
+  .aether-beam {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Thin subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}

@@ -1,0 +1,99 @@
+---
+import { SITE_CONFIG, getEnabledModules, type OsModuleDefinition } from '../../config/site';
+import { getLabels } from '../../config/labels';
+
+interface Props {
+  activeModule?: OsModuleDefinition['id'];
+}
+
+const { activeModule = 'logs' } = Astro.props;
+const modules = getEnabledModules(SITE_CONFIG);
+const labels = getLabels(SITE_CONFIG.lang);
+
+function getMobileIconPath(id: OsModuleDefinition['id']): string {
+  switch (id) {
+    case 'logs':
+      return 'M4 6h16M4 12h16M4 18h10';
+    case 'notes':
+      return 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5';
+    case 'homelab':
+      return 'M3 5h18v6H3zM3 13h18v6H3zM7 8h.01M7 16h.01';
+    case 'shell':
+      return 'M4 17l6-6-6-6M12 19h8';
+    case 'about':
+      return 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8z';
+  }
+}
+---
+
+<!-- Desktop Left Orbital Rail -->
+<aside
+  aria-label="Navigasi modul OS"
+  class="aether-focus-hide hidden md:flex fixed left-0 top-[var(--telemetry-height)] bottom-0 w-[var(--rail-width)] z-30 flex-col items-center justify-between py-5 border-r border-[var(--border-hairline)] bg-[var(--bg-canvas)]/90 backdrop-blur-sm"
+>
+  <nav class="flex flex-col items-center gap-2 w-full px-2">
+    {modules.map((mod) => {
+      const isActive = activeModule === mod.id;
+      return (
+        <a
+          href={mod.href}
+          aria-current={isActive ? 'page' : undefined}
+          class={`w-full py-2.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-center font-mono transition-colors ${
+            isActive
+              ? 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary-ink)] ring-1 ring-[var(--accent-primary)]/30'
+              : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-slab)]'
+          }`}
+        >
+          <span class="text-[11px] font-semibold tracking-wider leading-none">{mod.code}</span>
+          <span class="text-[10px] tracking-[0.06em] leading-none mt-1">{labels.modules[mod.labelKey]}</span>
+        </a>
+      );
+    })}
+  </nav>
+
+  <!-- Subtle precision tick marks at rail base -->
+  <div class="flex flex-col items-center gap-2 text-[var(--text-muted)] select-none" aria-hidden="true">
+    <div class="flex flex-col gap-1.5 items-center opacity-40">
+      <span class="w-3.5 h-px bg-current"></span>
+      <span class="w-2 h-px bg-current"></span>
+      <span class="w-3.5 h-px bg-current"></span>
+    </div>
+    <span class="font-mono text-[10px] tracking-widest opacity-60">{SITE_CONFIG.osVersion}</span>
+  </div>
+</aside>
+
+<!-- Mobile Floating Glass Pill Dock -->
+<nav
+  aria-label="Navigasi modul mobile"
+  class="aether-focus-hide md:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-1.5rem)] max-w-sm rounded-full border border-[var(--border-strong)]/80 bg-[var(--bg-slab)]/92 backdrop-blur-md px-1.5 py-1.5"
+  style="box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);"
+>
+  <div class="flex items-center justify-between gap-1">
+    {modules.map((mod) => {
+      const isActive = activeModule === mod.id;
+      return (
+        <a
+          href={mod.href}
+          aria-current={isActive ? 'page' : undefined}
+          class={`flex-1 py-1.5 px-1 rounded-full flex flex-col items-center justify-center gap-0.5 font-mono transition-colors ${
+            isActive
+              ? 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary-ink)]'
+              : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+          }`}
+        >
+          {mod.id === 'about' ? (
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M5 20a7 7 0 0 1 14 0" />
+            </svg>
+          ) : (
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d={getMobileIconPath(mod.id)} />
+            </svg>
+          )}
+          <span class="text-[9px] font-medium tracking-wider leading-none mt-0.5">{labels.modules[mod.labelKey]}</span>
+        </a>
+      );
+    })}
+  </div>
+</nav>

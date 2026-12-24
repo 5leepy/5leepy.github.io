@@ -1,0 +1,288 @@
+---
+import { render } from 'astro:content';
+import OsShell from '../../layouts/OsShell.astro';
+import ReadingProgress from '../../components/reader/ReadingProgress.astro';
+import TableOfContents from '../../components/reader/TableOfContents.astro';
+import MermaidInit from '../../components/reader/MermaidInit.astro';
+import GiscusComments from '../../components/reader/GiscusComments.astro';
+import { SITE_CONFIG } from '../../config/site';
+import { getLabels } from '../../config/labels';
+import {
+  formatLogDate,
+  getCategoryAura,
+  getPostSlug,
+  getPublishedPosts,
+  getReadingTime,
+  slugifyTaxonomy,
+} from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post, idx) => {
+    const slug = getPostSlug(post.id);
+    const num = String(posts.length - idx).padStart(2, '0');
+    const olderPost = posts[idx + 1] ?? null;
+    const newerPost = posts[idx - 1] ?? null;
+
+    return {
+      params: { slug },
+      props: {
+        post,
+        slug,
+        logNum: num,
+        logCode: `LOG.${num}`,
+        prevPost: olderPost
+          ? {
+              slug: getPostSlug(olderPost.id),
+              title: olderPost.data.title,
+              logCode: `LOG.${String(posts.length - (idx + 1)).padStart(2, '0')}`,
+            }
+          : null,
+        nextPost: newerPost
+          ? {
+              slug: getPostSlug(newerPost.id),
+              title: newerPost.data.title,
+              logCode: `LOG.${String(posts.length - (idx - 1)).padStart(2, '0')}`,
+            }
+          : null,
+      },
+    };
+  });
+}
+
+const { post, slug, logNum, logCode, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+
+const labels = getLabels(SITE_CONFIG.lang);
+const primaryCategory = post.data.categories[0];
+const auraColor = getCategoryAura(primaryCategory);
+const readingMinutes = getReadingTime(post.body ?? '');
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const showGiscus = SITE_CONFIG.features.giscus && post.data.comments !== false;
+const showMermaid = post.data.mermaid === true;
+const ogImage = post.data.image?.path || `/og/${slug}.png`;
+---
+
+<OsShell
+  title={post.data.title}
+  description={post.data.description}
+  ogImage={ogImage}
+  activeModule="logs"
+  breadcrumb={`~/logs/log-${logNum}`}
+  auraColor={auraColor}
+  showWakeup={false}
+  focusable={true}
+>
+  <ReadingProgress />
+
+  <div class="aether-reader-grid grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_240px] gap-6 lg:gap-8 items-start">
+    <!-- Main Reading Surface -->
+    <div class="min-w-0 w-full">
+      <article class="aether-slab-framed p-5 sm:p-8 lg:p-10" data-pagefind-body>
+        <!-- Article Header -->
+        <header class="pb-6 mb-7 border-b border-[var(--border-hairline)] space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <a
+              href="/"
+              class="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--text-muted)] hover:text-[var(--accent-primary-ink)] transition-colors"
+              data-pagefind-ignore
+            >
+              <span aria-hidden="true">←</span>
+              <span>{labels.common.backToLogs}</span>
+            </a>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono-meta text-xs font-semibold tracking-wider text-[var(--accent-primary-ink)]">
+                {logCode}
+              </span>
+              {post.data.categories.map((cat) => (
+                <a
+                  href={`/categories/${slugifyTaxonomy(cat)}/`}
+                  class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 font-mono text-[11px] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] transition-colors"
+                >
+                  <span
+                    class="w-1.5 h-1.5 rounded-full shrink-0"
+                    style={`background-color: ${getCategoryAura(cat)};`}
+                    aria-hidden="true"
+                  ></span>
+                  <span>{cat}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <h1
+            class="text-2xl sm:text-3xl lg:text-[2rem] font-bold tracking-tight leading-tight text-[var(--text-primary)]"
+            data-pagefind-meta="title"
+          >
+            {post.data.title}
+          </h1>
+
+          {post.data.description ? (
+            <p class="text-base text-[var(--text-secondary)] leading-relaxed">
+              {post.data.description}
+            </p>
+          ) : null}
+
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono-meta text-xs text-[var(--text-muted)]">
+            <time datetime={formatLogDate(post.data.date, 'iso')}>
+              {formatLogDate(post.data.date, 'long')}
+            </time>
+            {post.data.updated ? (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>
+                  Updated{' '}
+                  <time datetime={formatLogDate(post.data.updated, 'iso')}>
+                    {formatLogDate(post.data.updated, 'short')}
+                  </time>
+                </span>
+              </>
+            ) : null}
+            <span aria-hidden="true">·</span>
+            <span>{labels.common.readingTime(readingMinutes)}</span>
+          </div>
+
+          {post.data.image?.path ? (
+            <figure class="pt-2">
+              <img
+                src={post.data.image.path}
+                alt={post.data.image.alt || post.data.title}
+                loading="eager"
+                decoding="async"
+                class="w-full max-h-[420px] object-cover rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)]"
+              />
+            </figure>
+          ) : null}
+        </header>
+
+        <!-- Mobile Collapsible Table of Contents -->
+        {tocHeadings.length > 0 ? (
+          <details
+            class="lg:hidden mb-7 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/60 px-4 py-3"
+            data-pagefind-ignore
+          >
+            <summary class="font-mono text-xs uppercase tracking-wider text-[var(--text-secondary)] cursor-pointer select-none">
+              {labels.common.tableOfContents}
+            </summary>
+            <div class="mt-3 pt-2 border-t border-[var(--border-hairline)]">
+              <TableOfContents headings={headings} showTitle={false} />
+            </div>
+          </details>
+        ) : null}
+
+        <!-- Prose Body -->
+        <div class="aether-prose mx-auto">
+          <Content />
+        </div>
+
+        <!-- Post Tags -->
+        {post.data.tags.length > 0 ? (
+          <footer
+            class="mt-8 pt-5 border-t border-[var(--border-hairline)] flex flex-wrap items-center gap-2"
+            data-pagefind-ignore
+          >
+            <span class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)] mr-1">
+              Tags:
+            </span>
+            {post.data.tags.map((tag) => (
+              <a
+                href={`/tags/${slugifyTaxonomy(tag)}/`}
+                class="px-2 py-0.5 rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/60 font-mono text-xs text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--accent-primary-ink)] transition-colors"
+              >
+                #{tag}
+              </a>
+            ))}
+          </footer>
+        ) : null}
+      </article>
+
+      <!-- Previous / Next Log Navigation -->
+      {prevPost || nextPost ? (
+        <nav
+          aria-label="Log navigation"
+          class="aether-focus-hide grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6"
+          data-pagefind-ignore
+        >
+          {prevPost ? (
+            <a
+              href={`/posts/${prevPost.slug}/`}
+              class="group aether-slab-framed p-4 hover:border-[var(--border-strong)] hover:bg-[var(--bg-slab-hover)] transition-colors"
+            >
+              <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
+                <span>← {labels.common.previousLog}</span>
+                <span>{prevPost.logCode}</span>
+              </div>
+              <div class="text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-primary-ink)] transition-colors line-clamp-2">
+                {prevPost.title}
+              </div>
+            </a>
+          ) : (
+            <div class="hidden sm:block"></div>
+          )}
+
+          {nextPost ? (
+            <a
+              href={`/posts/${nextPost.slug}/`}
+              class="group aether-slab-framed p-4 hover:border-[var(--border-strong)] hover:bg-[var(--bg-slab-hover)] transition-colors sm:text-right"
+            >
+              <div class="flex items-center justify-between sm:flex-row-reverse font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
+                <span>{labels.common.nextLog} →</span>
+                <span>{nextPost.logCode}</span>
+              </div>
+              <div class="text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-primary-ink)] transition-colors line-clamp-2">
+                {nextPost.title}
+              </div>
+            </a>
+          ) : null}
+        </nav>
+      ) : null}
+
+      <!-- Giscus Discussion -->
+      {showGiscus ? <GiscusComments /> : null}
+    </div>
+
+    <!-- Desktop Sticky Sidebar -->
+    <aside
+      class="aether-focus-hide hidden lg:block sticky top-[calc(var(--telemetry-height)+1.5rem)] space-y-4"
+      data-pagefind-ignore
+    >
+      {tocHeadings.length > 0 ? (
+        <div class="aether-slab-framed p-4">
+          <TableOfContents headings={headings} />
+        </div>
+      ) : null}
+
+      <div class="aether-slab-framed p-4 space-y-2.5 font-mono text-xs">
+        <div class="text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
+          Telemetry
+        </div>
+        <dl class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <dt class="text-[var(--text-muted)]">Entry</dt>
+            <dd class="text-[var(--accent-primary-ink)] font-semibold">{logCode}</dd>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <dt class="text-[var(--text-muted)]">Date</dt>
+            <dd class="text-[var(--text-secondary)]">{formatLogDate(post.data.date, 'iso')}</dd>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <dt class="text-[var(--text-muted)]">Read</dt>
+            <dd class="text-[var(--text-secondary)]">{labels.common.readingTime(readingMinutes)}</dd>
+          </div>
+        </dl>
+      </div>
+    </aside>
+  </div>
+
+  {showMermaid ? <MermaidInit /> : null}
+</OsShell>
+
+<style>
+  /* When Focus Mode is active, collapse sidebar track and center the reading surface */
+  :global(html[data-focus="true"]) .aether-reader-grid {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 78ch;
+    margin-inline: auto;
+  }
+</style>

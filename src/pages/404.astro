@@ -1,0 +1,43 @@
+---
+import OsShell from '../layouts/OsShell.astro';
+import { SITE_CONFIG } from '../config/site';
+import { getLabels } from '../config/labels';
+
+const labels = getLabels(SITE_CONFIG.lang);
+---
+
+<OsShell
+  title="404 — Route Not Found"
+  description="Halaman yang kamu cari tidak ditemukan."
+  activeModule="logs"
+  breadcrumb="~/404"
+  showWakeup={false}
+  noindex={true}
+>
+  <section class="aether-slab p-6 sm:p-10 max-w-2xl mx-auto my-8 space-y-5">
+    <div class="aether-scan-bar" aria-hidden="true"></div>
+    <div class="font-mono text-xs uppercase tracking-widest text-[var(--callout-warning)]">
+      SIGNAL LOST // HTTP 404
+    </div>
+    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+      Halaman tidak ditemukan.
+    </h1>
+    <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+      Alamat yang kamu buka mungkin sudah berpindah atau tidak pernah ada di arsip logbook ini. Gunakan tombol kembali atau tekan <kbd class="px-1.5 py-0.5 rounded border border-[var(--border-hairline)] bg-[var(--bg-slab-elevated)] font-mono text-xs">Ctrl+K</kbd> untuk mencari artikel yang kamu butuh.
+    </p>
+    <div class="flex flex-wrap items-center gap-3 pt-2">
+      <a
+        href="/"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded border border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary-ink)] font-mono text-xs font-semibold hover:opacity-90 transition-opacity"
+      >
+        ← {labels.common.backToLogs}
+      </a>
+      <a
+        href="/archives/"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] font-mono text-xs transition-colors"
+      >
+        Archives
+      </a>
+    </div>
+  </section>
+</OsShell>

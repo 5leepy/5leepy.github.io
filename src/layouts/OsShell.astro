@@ -1,0 +1,248 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { SITE_CONFIG, getEnabledModules, type OsModuleDefinition } from '../config/site';
+import { getLabels } from '../config/labels';
+import {
+  formatLogDate,
+  getNoteSlug,
+  getPostSlug,
+  getPublishedNotes,
+  getPublishedPosts,
+} from '../lib/posts';
+import ThemeScript from '../components/os/ThemeScript.astro';
+import TelemetryStrip from '../components/os/TelemetryStrip.astro';
+import OrbitalRail from '../components/os/OrbitalRail.astro';
+import WakeUpOverlay from '../components/os/WakeUpOverlay.astro';
+import CommandPalette from '../components/os/CommandPalette.tsx';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  activeModule?: OsModuleDefinition['id'];
+  breadcrumb?: string;
+  auraColor?: string;
+  showWakeup?: boolean;
+  focusable?: boolean;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = SITE_CONFIG.description,
+  ogImage = SITE_CONFIG.defaultOgImage,
+  activeModule = 'logs',
+  breadcrumb = '~/logs',
+  auraColor = SITE_CONFIG.defaultAura,
+  showWakeup = false,
+  focusable = false,
+  noindex = false,
+} = Astro.props;
+
+const labels = getLabels(SITE_CONFIG.lang);
+const fullTitle = title ? `${title} — ${SITE_CONFIG.title}` : `${SITE_CONFIG.title} · ${SITE_CONFIG.tagline}`;
+const canonicalUrl = new URL(Astro.url.pathname, SITE_CONFIG.url).toString();
+const ogImageUrl = new URL(ogImage, SITE_CONFIG.url).toString();
+const shouldMountWakeup = showWakeup && SITE_CONFIG.features.wakeup;
+
+const enabledModules = getEnabledModules(SITE_CONFIG);
+const allPosts = await getPublishedPosts();
+const allNotes = SITE_CONFIG.features.notes ? await getPublishedNotes() : [];
+const palettePosts = allPosts.map((p) => ({
+  slug: getPostSlug(p.id),
+  title: p.data.title,
+  category: p.data.categories[0],
+  date: formatLogDate(p.data.date, 'short'),
+}));
+const paletteNotes = allNotes.map((n) => ({
+  slug: getNoteSlug(n.id),
+  title: n.data.title,
+}));
+---
+
+<!doctype html>
+<html lang={SITE_CONFIG.htmlLang} style={`--aura-color: ${auraColor};`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ThemeScript />
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" type="application/rss+xml" title={SITE_CONFIG.title} href="/feed.xml" />
+
+    {noindex ? <meta name="robots" content="noindex, nofollow" /> : null}
+    {SITE_CONFIG.webmaster.google ? (
+      <meta name="google-site-verification" content={SITE_CONFIG.webmaster.google} />
+    ) : null}
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicons/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicons/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/img/favicons/apple-touch-icon.png" />
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={SITE_CONFIG.title} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <!-- Analytics (GA4 & GoatCounter) -->
+    {SITE_CONFIG.analytics.ga4 ? (
+      <>
+        <script
+          is:inline
+          async
+          src={`https://www.googletagmanager.com/gtag/js?id=${SITE_CONFIG.analytics.ga4}`}
+        ></script>
+        <script is:inline define:vars={{ gaId: SITE_CONFIG.analytics.ga4 }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() { dataLayer.push(arguments); }
+          gtag('js', new Date());
+          gtag('config', gaId);
+        </script>
+      </>
+    ) : null}
+    {SITE_CONFIG.analytics.goatcounter ? (
+      <script
+        is:inline
+        data-goatcounter={`https://${SITE_CONFIG.analytics.goatcounter}.goatcounter.com/count`}
+        async
+        src="//gc.zgo.at/count.js"
+      ></script>
+    ) : null}
+
+    <ClientRouter />
+  </head>
+
+  <body class="bg-[var(--bg-canvas)] text-[var(--text-primary)] antialiased">
+    <!-- Ambient Dynamic Topic Aura (6%–10% wash) -->
+    <div class="aether-aura" aria-hidden="true"></div>
+
+    <!-- Optional Smart Session Wake-Up (Homepage only) -->
+    {shouldMountWakeup ? <WakeUpOverlay /> : null}
+
+    <!-- Command Palette (Ctrl+K / Cmd+K) -->
+    <CommandPalette
+      client:idle
+      osName={SITE_CONFIG.osName}
+      modules={enabledModules}
+      posts={palettePosts}
+      notes={paletteNotes}
+      socialLinks={SITE_CONFIG.social}
+      lang={SITE_CONFIG.lang}
+      wakeupEnabled={SITE_CONFIG.features.wakeup}
+    />
+
+    <!-- Skip Link for Accessibility -->
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[120] focus:px-3 focus:py-2 focus:rounded focus:bg-[var(--accent-primary)] focus:text-[var(--bg-canvas)] focus:font-mono focus:text-xs focus:font-semibold"
+    >
+      Lewati ke konten utama
+    </a>
+
+    <!-- Top Telemetry Strip -->
+    <TelemetryStrip breadcrumb={breadcrumb} focusable={focusable} />
+
+    <!-- Left Orbital Rail (Desktop) & Bottom Bar (Mobile) -->
+    <OrbitalRail activeModule={activeModule} />
+
+    <!-- Main OS Workspace -->
+    <div class="aether-main-wrap relative z-10 pt-[var(--telemetry-height)] md:ml-[var(--rail-width)] pb-24 md:pb-8 min-h-dvh flex flex-col transition-[margin] duration-200">
+      <main id="main-content" class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-8">
+        <slot />
+      </main>
+
+      <footer class="aether-focus-hide w-full max-w-5xl mx-auto px-4 sm:px-6 md:px-8 pt-6 pb-4 mt-8 border-t border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono text-[var(--text-muted)]">
+        <div>
+          © {new Date().getFullYear()} {SITE_CONFIG.author.name} · {SITE_CONFIG.osName}
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <a href="/archives/" class="hover:text-[var(--text-primary)] transition-colors">Archives</a>
+          <a href="/tags/" class="hover:text-[var(--text-primary)] transition-colors">Tags</a>
+          <a href="/categories/" class="hover:text-[var(--text-primary)] transition-colors">Categories</a>
+          <a href="/feed.xml" class="hover:text-[var(--text-primary)] transition-colors">RSS</a>
+          <span class="hidden sm:inline text-[var(--border-strong)]">|</span>
+          <span class="hidden sm:inline">{labels.common.builtWith}</span>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Global Keyboard Shortcuts & Focus State -->
+    <script is:inline define:vars={{ focusLabel: labels.common.focusMode, exitFocusLabel: labels.common.exitFocus }}>
+      (function () {
+        if (window.__aetherGlobalBound) return;
+        window.__aetherGlobalBound = true;
+
+        function setFocus(enabled) {
+          if (enabled) {
+            document.documentElement.setAttribute('data-focus', 'true');
+          } else {
+            document.documentElement.removeAttribute('data-focus');
+          }
+          var btn = document.getElementById('aether-focus-btn');
+          if (btn) {
+            btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+            var span = btn.querySelector('[data-focus-label]');
+            if (span) span.textContent = enabled ? exitFocusLabel : focusLabel;
+          }
+        }
+
+        window.addEventListener('aether:toggle-focus', function () {
+          var active = document.documentElement.getAttribute('data-focus') === 'true';
+          setFocus(!active);
+        });
+
+        document.addEventListener('astro:before-swap', function (e) {
+          // Preserve theme, font, aura across View Transitions
+          var root = document.documentElement;
+          e.newDocument.documentElement.setAttribute('data-theme', root.getAttribute('data-theme') || 'dark');
+          e.newDocument.documentElement.setAttribute('data-font', root.getAttribute('data-font') || 'sans');
+          e.newDocument.documentElement.setAttribute('data-aura', root.getAttribute('data-aura') || 'on');
+        });
+
+        var initialPath = location.pathname;
+        document.addEventListener('astro:page-load', function () {
+          if (location.pathname !== initialPath) {
+            initialPath = location.pathname;
+            if (window.goatcounter && typeof window.goatcounter.count === 'function') {
+              window.goatcounter.count({ path: location.pathname });
+            }
+          }
+        });
+
+        document.addEventListener('keydown', function (e) {
+          var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+          var isTyping = tag === 'input' || tag === 'textarea' || (e.target && e.target.isContentEditable);
+
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            window.dispatchEvent(new CustomEvent('aether:open-cmdk'));
+            return;
+          }
+          if (isTyping || e.metaKey || e.ctrlKey || e.altKey) return;
+
+          if (e.key.toLowerCase() === 'f' && document.getElementById('aether-focus-btn')) {
+            e.preventDefault();
+            window.dispatchEvent(new CustomEvent('aether:toggle-focus'));
+          } else if (e.key.toLowerCase() === 't') {
+            var cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', cur);
+            try { localStorage.setItem('aether_theme', cur); } catch (_) {}
+            window.dispatchEvent(new CustomEvent('aether:theme-change', { detail: { theme: cur, pref: cur } }));
+            window.dispatchEvent(new CustomEvent('aether:theme-sync', { detail: { pref: cur } }));
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

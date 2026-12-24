@@ -24,7 +24,8 @@ A public notebook documenting hands-on setups and troubleshooting notes — from
 
 ## Stack
 
-- **Generator & Theme:** Jekyll 4.4 + [Chirpy](https://github.com/cotes2020/jekyll-theme-chirpy) 7.6
+- **Framework & Design:** Astro 5 + Tailwind CSS v4 + React Islands (`5LEEPY // AETHER`, config-driven via `src/config/`)
+- **Code, Search & OG:** Expressive Code, [Pagefind](https://pagefind.app/), Mermaid, & Satori build-time OG cards
 - **Hosting & Deploy:** GitHub Pages + GitHub Actions ([`pages-deploy.yml`](.github/workflows/pages-deploy.yml))
 - **Comments & Analytics:** [Giscus](https://giscus.app/) (GitHub Discussions), Google Analytics, & [GoatCounter](https://www.goatcounter.com/)
 

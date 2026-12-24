@@ -1,0 +1,101 @@
+---
+// Lazy-loads Mermaid only on pages containing .mermaid-block / pre.mermaid
+// and re-renders cleanly on theme switch and Astro View Transitions.
+---
+
+<script>
+  let renderSeq = 0;
+
+  function getMermaidThemeConfig() {
+    const styles = getComputedStyle(document.documentElement);
+    const getVar = (name: string, fallback: string) =>
+      styles.getPropertyValue(name).trim() || fallback;
+
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    const bgSlab = getVar('--bg-slab', isLight ? '#FAF9F6' : '#111622');
+    const bgElevated = getVar('--bg-slab-elevated', isLight ? '#ECEAE3' : '#182030');
+    const borderStrong = getVar('--border-strong', isLight ? '#C2BEB1' : '#31405B');
+    const textPrimary = getVar('--text-primary', isLight ? '#17181A' : '#E8EDF5');
+    const textSecondary = getVar('--text-secondary', isLight ? '#4C515A' : '#9BA8BD');
+    const accent = getVar('--accent-primary', isLight ? '#0369A1' : '#38BDF8');
+    const fontSans = getVar('--font-sans', 'system-ui, sans-serif');
+
+    return {
+      theme: 'base' as const,
+      themeVariables: {
+        darkMode: !isLight,
+        background: bgSlab,
+        primaryColor: bgElevated,
+        primaryTextColor: textPrimary,
+        primaryBorderColor: borderStrong,
+        secondaryColor: bgSlab,
+        secondaryTextColor: textPrimary,
+        secondaryBorderColor: borderStrong,
+        tertiaryColor: bgElevated,
+        tertiaryTextColor: textPrimary,
+        tertiaryBorderColor: borderStrong,
+        lineColor: accent,
+        textColor: textPrimary,
+        mainBkg: bgElevated,
+        nodeBorder: borderStrong,
+        clusterBkg: bgSlab,
+        clusterBorder: borderStrong,
+        edgeLabelBackground: bgSlab,
+        labelTextColor: textSecondary,
+        fontFamily: fontSans,
+        fontSize: '14px',
+      },
+    };
+  }
+
+  async function renderMermaidDiagrams() {
+    const blocks = Array.from(
+      document.querySelectorAll<HTMLElement>('.mermaid-block pre.mermaid, pre.mermaid'),
+    );
+    if (blocks.length === 0) return;
+
+    const seq = ++renderSeq;
+    const { default: mermaid } = await import('mermaid');
+    if (seq !== renderSeq) return;
+
+    const config = getMermaidThemeConfig();
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'strict',
+      ...config,
+    });
+
+    for (let i = 0; i < blocks.length; i++) {
+      const el = blocks[i];
+      if (!el.dataset.mermaidSrc) {
+        el.dataset.mermaidSrc = (el.textContent ?? '').trim();
+      }
+      const src = el.dataset.mermaidSrc;
+      if (!src) continue;
+
+      try {
+        const id = `aether-mermaid-${seq}-${i}`;
+        const { svg } = await mermaid.render(id, src);
+        if (seq !== renderSeq) return;
+        el.innerHTML = svg;
+        el.setAttribute('data-processed', 'true');
+      } catch (err) {
+        el.textContent = src;
+        console.error('[AETHER Mermaid] Render failed:', err);
+      }
+    }
+  }
+
+  function bindMermaidListeners() {
+    if (!(window as unknown as Record<string, boolean>).__aetherMermaidBound) {
+      (window as unknown as Record<string, boolean>).__aetherMermaidBound = true;
+      window.addEventListener('aether:theme-change', () => {
+        renderMermaidDiagrams();
+      });
+    }
+  }
+
+  bindMermaidListeners();
+  renderMermaidDiagrams();
+  document.addEventListener('astro:page-load', renderMermaidDiagrams);
+</script>

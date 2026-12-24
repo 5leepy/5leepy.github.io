@@ -1,0 +1,106 @@
+---
+import OsShell from '../../layouts/OsShell.astro';
+import { SITE_CONFIG } from '../../config/site';
+import { getLabels } from '../../config/labels';
+import {
+  formatLogDate,
+  getCategoryAura,
+  getNoteSlug,
+  getPublishedNotes,
+  getReadingTime,
+} from '../../lib/posts';
+
+const notes = await getPublishedNotes();
+const labels = getLabels(SITE_CONFIG.lang);
+---
+
+<OsShell
+  title="Notes"
+  description="Catatan kilat, potongan perintah terminal, dan temuan teknis harian (TIL)."
+  activeModule="notes"
+  breadcrumb="~/notes"
+>
+  <div class="space-y-6">
+    <!-- Unboxed Header -->
+    <section class="pt-2 space-y-3 border-b border-[var(--border-hairline)] pb-6">
+      <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+        <span class="uppercase tracking-widest text-[var(--accent-primary-ink)]">
+          02 // Quick Logs &amp; TIL
+        </span>
+        <span class="text-[var(--text-muted)]">· {labels.common.notesCount(notes.length)}</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+        Quick Notes &amp; Snippets
+      </h1>
+      <p class="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
+        Potongan perintah terminal, konfigurasi singkat, dan temuan ngoprek harian yang terlalu ringkas untuk jadi artikel panjang.
+      </p>
+    </section>
+
+    <!-- Notes Feed or Graceful Empty State -->
+    {notes.length === 0 ? (
+      <section class="aether-slab-framed p-8 text-center space-y-3">
+        <div class="font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]">
+          BUFFER EMPTY // ~/notes
+        </div>
+        <p class="text-sm text-[var(--text-secondary)] max-w-md mx-auto">
+          Belum ada catatan kilat yang dipublikasikan. Entri baru di koleksi <code>notes</code> akan langsung tampil di sini.
+        </p>
+        <div class="pt-1">
+          <a
+            href="/"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-[var(--border-strong)] bg-[var(--bg-slab-elevated)] font-mono text-xs text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary-ink)] transition-colors"
+          >
+            {labels.common.backToLogs}
+          </a>
+        </div>
+      </section>
+    ) : (
+      <section aria-label="Daftar catatan kilat" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {notes.map((note) => {
+          const slug = getNoteSlug(note.id);
+          const aura = getCategoryAura(note.data.category);
+          const readingMinutes = getReadingTime(note.body ?? note.data.summary);
+          return (
+            <a
+              href={`/notes/${slug}/`}
+              class="aether-slab-framed group p-5 flex flex-col justify-between gap-4 hover:border-[var(--accent-primary)] hover:bg-[var(--bg-slab-hover)] transition-colors"
+            >
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2 font-mono text-[11px] text-[var(--text-muted)]">
+                  <span class="inline-flex items-center gap-1.5">
+                    <span
+                      class="w-2 h-2 rounded-full shrink-0"
+                      style={`background-color: ${aura};`}
+                      aria-hidden="true"
+                    />
+                    <span class="text-[var(--text-secondary)]">{note.data.category}</span>
+                  </span>
+                  <span>
+                    {formatLogDate(note.data.date, 'short')} · {labels.common.readingTime(readingMinutes)}
+                  </span>
+                </div>
+
+                <h2 class="text-base sm:text-lg font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-primary-ink)] transition-colors leading-snug">
+                  {note.data.title}
+                </h2>
+
+                <p class="text-sm text-[var(--text-secondary)] leading-relaxed line-clamp-3">
+                  {note.data.summary}
+                </p>
+              </div>
+
+              {note.data.tags.length > 0 ? (
+                <div class="flex flex-wrap gap-x-2.5 gap-y-1 pt-2 border-t border-[var(--border-hairline)] font-mono text-[11px] text-[var(--text-muted)]">
+                  {note.data.tags.slice(0, 4).map((tag) => (
+                    <span>#{tag}</span>
+                  ))}
+                </div>
+              ) : null}
+            </a>
+          );
+        })}
+      </section>
+    )}
+  </div>
+</OsShell>

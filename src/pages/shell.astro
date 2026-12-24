@@ -1,0 +1,68 @@
+---
+import OsShell from '../layouts/OsShell.astro';
+import TerminalShell, {
+  type ShellHomelabMeta,
+  type ShellPostItem,
+  type ShellSiteMeta,
+} from '../components/os/TerminalShell.tsx';
+import { HOMELAB_CONFIG } from '../config/homelab';
+import { SITE_CONFIG } from '../config/site';
+import { formatLogDate, getPostSlug, getPublishedPosts } from '../lib/posts';
+
+const rawPosts = await getPublishedPosts();
+const posts: ShellPostItem[] = rawPosts.map((post) => ({
+  slug: getPostSlug(post.id),
+  title: post.data.title,
+  category: post.data.categories[0],
+  date: formatLogDate(post.data.date, 'iso'),
+  description: post.data.description,
+}));
+
+const siteMeta: ShellSiteMeta = {
+  osName: SITE_CONFIG.osName,
+  osVersion: SITE_CONFIG.osVersion,
+  title: SITE_CONFIG.title,
+  tagline: SITE_CONFIG.tagline,
+  location: SITE_CONFIG.location,
+  authorName: SITE_CONFIG.author.name,
+  authorHandle: SITE_CONFIG.author.handle,
+  authorBio: SITE_CONFIG.author.bio,
+  authorEmail: SITE_CONFIG.author.email,
+};
+
+const homelabMeta: ShellHomelabMeta = {
+  hostname: HOMELAB_CONFIG.hostname,
+  architectureSummary: HOMELAB_CONFIG.architectureSummary,
+  powerProfile: HOMELAB_CONFIG.powerProfile,
+  hardware: HOMELAB_CONFIG.hardware,
+};
+---
+
+<OsShell
+  title="Shell"
+  description={`Terminal interaktif ${SITE_CONFIG.osName} untuk menelusuri logbook, melihat fastfetch, dan navigasi modul OS.`}
+  activeModule="shell"
+  breadcrumb="~/shell"
+>
+  <div class="space-y-6" data-pagefind-ignore>
+    <section class="pt-2 space-y-2 border-b border-[var(--border-hairline)] pb-6">
+      <div class="font-mono text-xs uppercase tracking-widest text-[var(--accent-primary-ink)]">
+        04 // Interactive Shell
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+        {SITE_CONFIG.osShortName} Command Shell
+      </h1>
+      <p class="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
+        Terminal statis di sisi klien untuk menjelajahi entri logbook (<code>ls</code>, <code>cat</code>), melihat ringkasan sistem (<code>fastfetch</code>), dan navigasi cepat antar modul.
+      </p>
+    </section>
+
+    <TerminalShell
+      client:load
+      posts={posts}
+      siteMeta={siteMeta}
+      homelabMeta={homelabMeta}
+      socialLinks={SITE_CONFIG.social}
+    />
+  </div>
+</OsShell>

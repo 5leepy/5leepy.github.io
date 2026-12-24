@@ -1,0 +1,141 @@
+---
+import OsShell from '../layouts/OsShell.astro';
+import { SITE_CONFIG } from '../config/site';
+import { getLabels } from '../config/labels';
+import {
+  formatLogDate,
+  getCategoryAura,
+  getPostSlug,
+  getPublishedPosts,
+  getReadingTime,
+} from '../lib/posts';
+
+const labels = getLabels(SITE_CONFIG.lang);
+const posts = await getPublishedPosts();
+
+interface ArchiveRow {
+  slug: string;
+  logCode: string;
+  title: string;
+  isoDate: string;
+  shortDate: string;
+  category: string;
+  auraColor: string;
+  readingMinutes: number;
+}
+
+const yearGroups = new Map<number, ArchiveRow[]>();
+
+posts.forEach((post, idx) => {
+  const year = Number(formatLogDate(post.data.date, 'iso').slice(0, 4));
+  const logCode = `LOG.${String(posts.length - idx).padStart(2, '0')}`;
+  const category = post.data.categories[0] ?? 'General';
+  const row: ArchiveRow = {
+    slug: getPostSlug(post.id),
+    logCode,
+    title: post.data.title,
+    isoDate: formatLogDate(post.data.date, 'iso'),
+    shortDate: formatLogDate(post.data.date, 'short'),
+    category,
+    auraColor: getCategoryAura(category),
+    readingMinutes: getReadingTime(post.body ?? ''),
+  };
+  const list = yearGroups.get(year) ?? [];
+  list.push(row);
+  yearGroups.set(year, list);
+});
+
+const sortedYears = Array.from(yearGroups.keys()).sort((a, b) => b - a);
+---
+
+<OsShell
+  title="Archives"
+  description={`Arsip kronologis seluruh entri logbook di ${SITE_CONFIG.title}.`}
+  activeModule="logs"
+  breadcrumb="~/logs/archives"
+  showWakeup={false}
+>
+  <div class="space-y-8" data-pagefind-ignore>
+    <header class="pt-2 pb-5 border-b border-[var(--border-hairline)] flex flex-wrap items-end justify-between gap-3">
+      <div class="space-y-1.5">
+        <div class="font-mono text-xs uppercase tracking-widest text-[var(--accent-primary-ink)]">
+          Chronological Log Index
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+          Archives
+        </h1>
+      </div>
+      <span class="font-mono-meta text-xs text-[var(--text-muted)]">
+        {labels.common.postsCount(posts.length)}
+      </span>
+    </header>
+
+    {sortedYears.length > 0 ? (
+      <div class="space-y-8">
+        {sortedYears.map((year) => {
+          const rows = yearGroups.get(year) ?? [];
+          return (
+            <section class="space-y-3" aria-labelledby={`year-${year}`}>
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border-hairline)]">
+                <h2
+                  id={`year-${year}`}
+                  class="font-mono-meta text-lg font-bold tracking-tight text-[var(--text-primary)]"
+                >
+                  {year}
+                </h2>
+                <span class="font-mono-meta text-xs text-[var(--text-muted)]">
+                  {labels.common.postsCount(rows.length)}
+                </span>
+              </div>
+
+              <div class="aether-slab-framed divide-y divide-[var(--border-hairline)]">
+                {rows.map((row) => (
+                  <a
+                    href={`/posts/${row.slug}/`}
+                    class="group flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3.5 hover:bg-[var(--bg-slab-hover)] transition-colors"
+                  >
+                    <div class="flex items-start sm:items-center gap-3 min-w-0">
+                      <span class="font-mono-meta text-xs font-semibold text-[var(--accent-primary-ink)] shrink-0 pt-0.5 sm:pt-0">
+                        {row.logCode}
+                      </span>
+                      <time
+                        datetime={row.isoDate}
+                        class="font-mono-meta text-xs text-[var(--text-muted)] shrink-0 hidden md:inline"
+                      >
+                        {row.isoDate}
+                      </time>
+                      <span class="text-sm sm:text-[15px] font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-primary-ink)] transition-colors truncate">
+                        {row.title}
+                      </span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 pl-0 sm:shrink-0 font-mono-meta text-xs text-[var(--text-muted)]">
+                      <span class="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
+                        <span
+                          class="w-1.5 h-1.5 rounded-full shrink-0"
+                          style={`background-color: ${row.auraColor};`}
+                          aria-hidden="true"
+                        ></span>
+                        <span class="truncate max-w-[160px]">{row.category}</span>
+                      </span>
+                      <span class="md:hidden" aria-hidden="true">·</span>
+                      <time datetime={row.isoDate} class="md:hidden">
+                        {row.shortDate}
+                      </time>
+                      <span aria-hidden="true">·</span>
+                      <span>{labels.common.readingTime(row.readingMinutes)}</span>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    ) : (
+      <div class="aether-slab-framed p-8 text-center font-mono text-sm text-[var(--text-muted)]">
+        {labels.common.noResults}
+      </div>
+    )}
+  </div>
+</OsShell>

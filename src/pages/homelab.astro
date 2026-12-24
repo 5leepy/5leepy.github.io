@@ -1,0 +1,167 @@
+---
+import OsShell from '../layouts/OsShell.astro';
+import HomelabMap, { type RelatedPostSummary } from '../components/homelab/HomelabMap.tsx';
+import { HOMELAB_CONFIG } from '../config/homelab';
+import { SITE_CONFIG } from '../config/site';
+import { formatLogDate, getPostSlug, getPublishedPosts } from '../lib/posts';
+
+const posts = await getPublishedPosts();
+const relatedPosts: Record<string, RelatedPostSummary> = {};
+
+for (const post of posts) {
+  const slug = getPostSlug(post.id);
+  relatedPosts[slug] = {
+    slug,
+    title: post.data.title,
+    date: formatLogDate(post.data.date, 'short'),
+    category: post.data.categories[0],
+  };
+}
+---
+
+<OsShell
+  title="Homelab"
+  description={`Topologi interaktif dan catatan arsitektur home lab ${HOMELAB_CONFIG.hostname}: ${HOMELAB_CONFIG.architectureSummary}`}
+  activeModule="homelab"
+  breadcrumb="~/homelab"
+  auraColor="#10B981"
+  showWakeup={false}
+>
+  <div class="space-y-8" data-pagefind-body>
+    <!-- Node Overview Header (unboxed, matching homepage rhythm) -->
+    <section class="pt-2 space-y-3 border-b border-[var(--border-hairline)] pb-6">
+      <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs">
+        <span class="inline-flex items-center gap-1.5 uppercase tracking-widest text-[var(--status-online)]">
+          <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--status-online);" aria-hidden="true"></span>
+          NODE // {HOMELAB_CONFIG.hostname}
+        </span>
+        <span class="text-[var(--border-strong)]" aria-hidden="true">·</span>
+        <span class="text-[var(--text-muted)]">{HOMELAB_CONFIG.powerProfile}</span>
+      </div>
+
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+        Homelab Declarative Map
+      </h1>
+      <p class="text-sm sm:text-base text-[var(--text-secondary)] max-w-3xl leading-relaxed">
+        {HOMELAB_CONFIG.architectureSummary} — server rumahan 24/7 yang simpel, irit listrik, dan jalan di atas satu laptop bekas (<code>{HOMELAB_CONFIG.hostname}</code>).
+      </p>
+    </section>
+
+    <!-- Top Hardware Spec Strip -->
+    <section aria-label="Spesifikasi Hardware Homelab" class="space-y-3">
+      <h2 class="font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]">
+        01 // Hardware Telemetry Strip
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {HOMELAB_CONFIG.hardware.map((spec) => (
+          <div class="aether-slab-framed p-4 space-y-1">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+              {spec.label}
+            </div>
+            <div class="text-sm sm:text-base font-semibold text-[var(--text-primary)]">
+              {spec.value}
+            </div>
+            <p class="text-xs text-[var(--text-secondary)] leading-relaxed">
+              {spec.detail}
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Interactive 3-Column Topology & Inspector -->
+    <section aria-label="Topologi Arsitektur Homelab" class="space-y-3">
+      <h2 class="font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]">
+        02 // Interactive Topology &amp; Signal Map
+      </h2>
+      <HomelabMap
+        client:load
+        nodes={HOMELAB_CONFIG.nodes}
+        edges={HOMELAB_CONFIG.edges}
+        relatedPosts={relatedPosts}
+      />
+    </section>
+
+    <!-- Full Narrative & Architecture Lessons -->
+    <section aria-label="Catatan Arsitektur dan Pelajaran Penting" class="aether-slab-framed p-5 sm:p-8">
+      <article class="aether-prose">
+        <h2>Catatan Setup &amp; Stack Layanan</h2>
+        <p>
+          Di halaman ini saya catat <em>setup</em> <strong>home lab</strong> rumahan terbaru saya — <strong><code>{HOMELAB_CONFIG.hostname}</code></strong> — laptop ThinkPad E14 Gen 1 yang kini berjalan 24/7 secara <em>bare-metal</em> dengan <strong>Debian 13 (Trixie) headless</strong>. Fokus utamanya tetap sama: stabil, senyap, hemat daya, dan gampang dirawat lewat Docker Compose.
+        </p>
+
+        <aside class="aether-callout aether-callout--info">
+          <div class="aether-callout__label">Catatan Migrasi</div>
+          <div class="aether-callout__body">
+            <p>
+              Sebelumnya server ini memakai pendekatan <em>hybrid</em> Windows 11 + WSL2. Catatan dari fase tersebut tetap disimpan utuh di arsip artikel logbook 2026 karena masih relevan bagi yang ingin menjalankan homelab di atas Windows.
+            </p>
+          </div>
+        </aside>
+
+        <h2>Stack Layanan (<code>/opt/stacks</code>)</h2>
+        <p>
+          Seluruh layanan <em>container</em> (28 container aktif) dijalankan di <strong>Docker</strong> di bawah direktori <code>/opt/stacks</code>, saling terhubung melalui <em>external network</em> <code>media-network</code>, dan diekspos rapi secara internal lewat <strong>Caddy</strong> menggunakan domain lokal <code>*.box</code> dengan HTTPS internal.
+        </p>
+
+        <h3>1. Jaringan, DNS &amp; Akses Remote</h3>
+        <ul>
+          <li>
+            <strong>AdGuard Home</strong> — DNS <em>sinkhole</em> untuk memblokir iklan dan <em>tracker</em> satu jaringan rumah sekaligus menangani <em>wildcard</em> DNS lokal <code>*.box</code>.
+          </li>
+          <li>
+            <strong>Caddy</strong> — <em>reverse proxy</em> utama dengan Root CA internal (bisa diunduh perangkat baru lewat <code>cert.box</code>) agar seluruh layanan lokal nyaman diakses via HTTPS.
+          </li>
+          <li>
+            <strong><a href="https://tailscale.com/" target="_blank" rel="noopener noreferrer">Tailscale</a></strong> — <em>mesh</em> VPN berbasis WireGuard lengkap dengan <em>subnet route</em> untuk akses aman dari luar rumah tanpa membuka <em>port forwarding</em> publik.
+          </li>
+        </ul>
+
+        <h3>2. Core &amp; Observability</h3>
+        <ul>
+          <li><strong>Homepage</strong> (<code>home.box</code>) — portal dashboard utama ke seluruh layanan.</li>
+          <li><strong><a href="https://github.com/louislam/dockge" target="_blank" rel="noopener noreferrer">Dockge</a></strong> (<code>dockge.box</code>) — UI ringan untuk mengelola file <code>compose.yaml</code> standar tanpa menyembunyikan konfigurasi.</li>
+          <li><strong>Cockpit</strong> (<code>cockpit.box</code>) — antarmuka web pemantauan host Debian 13.</li>
+          <li><strong>Uptime Kuma</strong> (<code>uptime.box</code>), <strong>Beszel</strong> (<code>beszel.box</code>), dan <strong>Dozzle</strong> (<code>logs.box</code>) — monitoring uptime, metrik resource, dan live log container.</li>
+        </ul>
+
+        <h3>3. Media &amp; Otomasi (*arr Stack)</h3>
+        <ul>
+          <li><strong><a href="https://jellyfin.org/" target="_blank" rel="noopener noreferrer">Jellyfin</a></strong> (<code>jellyfin.box</code>) &amp; <strong>Seerr</strong> (<code>seerr.box</code>) — streaming media keluarga dengan akselerasi <em>hardware transcoding</em> <strong>Intel UHD QuickSync</strong> langsung di Linux.</li>
+          <li><strong>Prowlarr, Sonarr, Radarr, Bazarr, &amp; qBittorrent</strong> — ekosistem pencarian, pengelolaan koleksi, subtitle otomatis, dan <em>download client</em>.</li>
+          <li><strong>Cleanuparr, Profilarr, &amp; Maintainerr</strong> — otomasi kualitas profil dan pembersihan media agar ruang disk tetap terkendali.</li>
+        </ul>
+
+        <h3>4. Tools &amp; Automation</h3>
+        <ul>
+          <li><strong>n8n</strong> (<code>n8n.box</code>) — orkestrasi alur kerja dan eksperimen otomasi harian.</li>
+          <li><strong>GOWA</strong> (<code>wa.box</code>) — gateway WhatsApp ringan yang terintegrasi dengan workflow otomatis.</li>
+          <li><strong>Paperless-ngx</strong> (<code>docs.box</code>) &amp; <strong>Stirling-PDF</strong> (<code>pdf.box</code>) — arsip dokumen digital dan utilitas PDF self-hosted.</li>
+          <li><strong>MeTube</strong> (<code>metube.box</code>) &amp; <strong>Wallos</strong> (<code>subs.box</code>) — antarmuka <code>yt-dlp</code> dan pencatat langganan bulanan.</li>
+        </ul>
+
+        <h2>Catatan Arsitektur &amp; Pelajaran Penting</h2>
+        <p>
+          Prinsip paling penting yang tetap saya pegang sejak fase WSL2 sampai migrasi ke Debian 13 <em>bare-metal</em> adalah <strong>unified volume mount untuk <em>hardlink</em></strong> (sesuai saran TRaSH Guides).
+        </p>
+        <p>
+          Dengan HDD 1 TB <code>ext4</code> yang di-<em>mount</em> ke <code>/mnt/d</code> dan dipetakan secara seragam ke <code>/media</code> di dalam <code>qbittorrent</code>, <code>sonarr</code>, <code>radarr</code>, serta <code>bazarr</code> (dengan <code>UMASK=002</code>):
+        </p>
+        <ul>
+          <li><strong>Hardlink</strong> berjalan instan tanpa menggandakan pemakaian ruang disk.</li>
+          <li>Proses <em>atomic move</em> selesai seketika dan tidak menyiksa HDD.</li>
+          <li>Permission file konsisten antar container, ditambah HDD USB 500 GB di <code>/mnt/backup</code> (opsi <code>nofail</code>) untuk cadangan terpisah.</li>
+        </ul>
+
+        <aside class="aether-callout aether-callout--tip">
+          <div class="aether-callout__label">Catatan Pemeliharaan</div>
+          <div class="aether-callout__body">
+            <p>
+              Halaman ini diperbarui mengikuti dokumentasi operasional <code>{HOMELAB_CONFIG.hostname}</code> — {SITE_CONFIG.author.name}.
+            </p>
+          </div>
+        </aside>
+      </article>
+    </section>
+  </div>
+</OsShell>
