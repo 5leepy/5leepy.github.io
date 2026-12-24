@@ -1,0 +1,139 @@
+---
+import OsShell from '../layouts/OsShell.astro';
+import { SITE_CONFIG } from '../config/site';
+
+const socialKindLabel: Record<string, string> = {
+  portfolio: 'PERSONAL SITE',
+  agency: 'TECH STUDIO',
+  github: 'OPEN SOURCE',
+  linkedin: 'PROFESSIONAL',
+  twitter: 'MICROBLOG',
+  email: 'DIRECT MAIL',
+};
+---
+
+<OsShell
+  title="About"
+  description={`Tentang ${SITE_CONFIG.author.name} (@${SITE_CONFIG.author.handle}) — ${SITE_CONFIG.author.bio}`}
+  activeModule="about"
+  breadcrumb="~/entity"
+>
+  <div class="space-y-8" data-pagefind-body>
+    <!-- AETHER Identity Slab -->
+    <section class="aether-slab p-5 sm:p-7">
+      <div class="aether-scan-bar" aria-hidden="true"></div>
+      <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+        <div class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-md overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-slab-elevated)]">
+          <img
+            src={SITE_CONFIG.author.avatar}
+            alt={SITE_CONFIG.author.name}
+            width="96"
+            height="96"
+            class="w-full h-full object-cover"
+          />
+        </div>
+
+        <div class="space-y-2 min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+            <span class="uppercase tracking-widest text-[var(--accent-primary-ink)]">
+              ENTITY // @{SITE_CONFIG.author.handle}
+            </span>
+            <span class="text-[var(--border-strong)]">·</span>
+            <span class="text-[var(--text-muted)]">{SITE_CONFIG.location}</span>
+          </div>
+
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+            {SITE_CONFIG.author.name}
+          </h1>
+
+          <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed max-w-2xl">
+            {SITE_CONFIG.author.bio}
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Authentic Bio & Story (preserved from _tabs/about.md) -->
+    <section class="aether-slab-framed p-5 sm:p-8">
+      <article class="aether-prose">
+        <h2>Tentang Saya &amp; Logbook Ini</h2>
+        <p>
+          Halo! Saya <strong>{SITE_CONFIG.author.name}</strong> — orang yang hobi utak-atik sistem, ngoprek <em>home lab</em> kecil-kecilan di rumah, dan nyobain cara kerja baru bareng AI. Blog ini tempat saya nyimpen catatan eksperimen, trik teknis, dan solusi yang kepake sehari-hari — siapa tahu pas banget juga buat kamu yang lagi ngoprek hal serupa.
+        </p>
+        <p>
+          Dari kecil saya sudah sering main-main sama komputer. Saya besar di Alkhobar, Saudi Arabia, dan sekarang tinggal di Indonesia. Pengalaman tumbuh di lingkungan yang berbeda-beda itu cukup membentuk cara saya ngadepin masalah — baik pas lagi ngulik di terminal maupun di kehidupan sehari-hari.
+        </p>
+        <p>
+          Sehari-hari saya kerja pakai Windows dengan Windows Terminal dan WSL. Di rumah, ada laptop bekas yang saya sulap jadi <em>home lab</em> pakai Docker buat ngurus DNS jaringan rumah dan otomasi media. Soal ngoding dan bikin proyek pun sekarang udah banyak berubah: saya lebih sering ngerancang arsitektur dan ngarahin AI coding agent seperti Antigravity buat ngebangun dan beresin kerjaannya bareng-bareng.
+        </p>
+        <p>
+          Di luar layar laptop, saya ayah dari tiga anak yang bikin rumah selalu rame, penuh kejutan, dan kadang ngasih &ldquo;masalah debugging&rdquo; versi dunia nyata.
+        </p>
+        <p>
+          Blog ini sebenarnya saya buat jadi <em>logbook</em> pribadi — biar solusi dan catatan ngoprek yang dulu susah dicari nggak ilang gitu aja. Kalau tulisan di sini kebetulan ngebantu kamu juga, ya alhamdulillah banget!
+        </p>
+
+        <blockquote>
+          <p>
+            Kalau lagi nyari saya, kemungkinan besar lagi nongkrong di terminal ngerapihin Docker Compose&hellip; atau lagi nyuruh AI agent ngeberesin proyek baru.
+          </p>
+        </blockquote>
+
+        <h3>Fokus &amp; Topik Blog</h3>
+        <ul>
+          <li>
+            <strong>Windows &amp; WSL</strong> — setup harian pakai Windows Terminal, PowerShell, dan Linux di dalam Windows
+          </li>
+          <li>
+            <strong>Home Lab &amp; Self-Hosting</strong> — ngoprek Docker, Dockge, Pi-hole, dan media stack di laptop bekas
+          </li>
+          <li>
+            <strong>AI-Assisted Building &amp; Workflow</strong> — ngerancang dan ngebangun proyek bareng AI agent seperti Antigravity
+          </li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- Ecosystem & Social Cards (from SITE_CONFIG.social) -->
+    <section aria-label="Ekosistem dan Tautan Sosial" class="space-y-3" data-pagefind-ignore>
+      <h2 class="font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]">
+        Ecosystem &amp; Links
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {SITE_CONFIG.social.map((item) => {
+          const isMail = item.href.startsWith('mailto:');
+          return (
+            <a
+              href={item.href}
+              target={isMail ? undefined : '_blank'}
+              rel={isMail ? undefined : 'noopener noreferrer'}
+              class="aether-slab-framed group p-4 flex items-center justify-between gap-3 hover:border-[var(--accent-primary)] hover:bg-[var(--bg-slab-hover)] transition-colors"
+            >
+              <div class="min-w-0 space-y-1">
+                <div class="font-mono text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                  {socialKindLabel[item.kind] ?? item.kind}
+                </div>
+                <div class="text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-primary-ink)] transition-colors truncate">
+                  {item.label}
+                </div>
+                <div class="font-mono text-xs text-[var(--text-secondary)] truncate">
+                  {item.handle}
+                </div>
+              </div>
+              <svg
+                class="w-4 h-4 shrink-0 text-[var(--text-muted)] group-hover:text-[var(--accent-primary-ink)] transition-colors"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path d="M7 17 17 7M7 7h10v10" />
+              </svg>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+  </div>
+</OsShell>

@@ -1,11 +1,19 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import { SITE_CONFIG, type OsModuleDefinition } from '../config/site';
+import { SITE_CONFIG, getEnabledModules, type OsModuleDefinition } from '../config/site';
 import { getLabels } from '../config/labels';
+import {
+  formatLogDate,
+  getNoteSlug,
+  getPostSlug,
+  getPublishedNotes,
+  getPublishedPosts,
+} from '../lib/posts';
 import ThemeScript from '../components/os/ThemeScript.astro';
 import TelemetryStrip from '../components/os/TelemetryStrip.astro';
 import OrbitalRail from '../components/os/OrbitalRail.astro';
 import WakeUpOverlay from '../components/os/WakeUpOverlay.astro';
+import CommandPalette from '../components/os/CommandPalette.tsx';
 import '../styles/global.css';
 
 interface Props {
@@ -37,6 +45,20 @@ const fullTitle = title ? `${title} — ${SITE_CONFIG.title}` : `${SITE_CONFIG.t
 const canonicalUrl = new URL(Astro.url.pathname, SITE_CONFIG.url).toString();
 const ogImageUrl = new URL(ogImage, SITE_CONFIG.url).toString();
 const shouldMountWakeup = showWakeup && SITE_CONFIG.features.wakeup;
+
+const enabledModules = getEnabledModules(SITE_CONFIG);
+const allPosts = await getPublishedPosts();
+const allNotes = SITE_CONFIG.features.notes ? await getPublishedNotes() : [];
+const palettePosts = allPosts.map((p) => ({
+  slug: getPostSlug(p.id),
+  title: p.data.title,
+  category: p.data.categories[0],
+  date: formatLogDate(p.data.date, 'short'),
+}));
+const paletteNotes = allNotes.map((n) => ({
+  slug: getNoteSlug(n.id),
+  title: n.data.title,
+}));
 ---
 
 <!doctype html>
@@ -107,6 +129,17 @@ const shouldMountWakeup = showWakeup && SITE_CONFIG.features.wakeup;
 
     <!-- Optional Smart Session Wake-Up (Homepage only) -->
     {shouldMountWakeup ? <WakeUpOverlay /> : null}
+
+    <!-- Command Palette (Ctrl+K / Cmd+K) -->
+    <CommandPalette
+      client:idle
+      modules={enabledModules}
+      posts={palettePosts}
+      notes={paletteNotes}
+      socialLinks={SITE_CONFIG.social}
+      lang={SITE_CONFIG.lang}
+      wakeupEnabled={SITE_CONFIG.features.wakeup}
+    />
 
     <!-- Skip Link for Accessibility -->
     <a

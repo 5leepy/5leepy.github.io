@@ -1,0 +1,81 @@
+---
+import OsShell from '../../layouts/OsShell.astro';
+import PostCard from '../../components/logs/PostCard.astro';
+import { SITE_CONFIG } from '../../config/site';
+import { getLabels } from '../../config/labels';
+import {
+  getPublishedPosts,
+  slugifyTaxonomy,
+  type PostEntry,
+} from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const total = posts.length;
+
+  const grouped = new Map<
+    string,
+    { tagName: string; items: { post: PostEntry; logCode: string }[] }
+  >();
+
+  posts.forEach((post, idx) => {
+    const logCode = `LOG.${String(total - idx).padStart(2, '0')}`;
+    for (const tag of post.data.tags) {
+      const slug = slugifyTaxonomy(tag);
+      const bucket = grouped.get(slug) ?? { tagName: tag, items: [] };
+      bucket.items.push({ post, logCode });
+      grouped.set(slug, bucket);
+    }
+  });
+
+  return Array.from(grouped.entries()).map(([slug, data]) => ({
+    params: { tag: slug },
+    props: {
+      slug,
+      tagName: data.tagName,
+      items: data.items,
+    },
+  }));
+}
+
+const { slug, tagName, items } = Astro.props;
+const labels = getLabels(SITE_CONFIG.lang);
+---
+
+<OsShell
+  title={`#${tagName}`}
+  description={`Entri logbook dengan tag #${tagName} di ${SITE_CONFIG.title}.`}
+  activeModule="logs"
+  breadcrumb={`~/logs/tags/${slug}`}
+  showWakeup={false}
+>
+  <div class="space-y-6" data-pagefind-ignore>
+    <header class="aether-slab p-5 sm:p-7 space-y-3">
+      <div class="aether-scan-bar" aria-hidden="true"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <a
+          href="/tags/"
+          class="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--text-muted)] hover:text-[var(--accent-primary-ink)] transition-colors"
+        >
+          <span aria-hidden="true">←</span>
+          <span>All Tags</span>
+        </a>
+
+        <span class="font-mono-meta text-xs px-2.5 py-1 rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 text-[var(--text-secondary)]">
+          {labels.common.postsCount(items.length)}
+        </span>
+      </div>
+
+      <h1 class="font-mono text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+        #{tagName}
+      </h1>
+    </header>
+
+    <div class="space-y-3">
+      {items.map(({ post, logCode }) => (
+        <PostCard post={post} logCode={logCode} />
+      ))}
+    </div>
+  </div>
+</OsShell>

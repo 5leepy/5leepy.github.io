@@ -4,6 +4,8 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import expressiveCode from 'astro-expressive-code';
+import { remarkChirpyPrompts } from './src/plugins/remark-chirpy-prompts.mjs';
+import { remarkMermaidBlock } from './src/plugins/remark-mermaid-block.mjs';
 
 export default defineConfig({
   site: 'https://5leepy.github.io',
@@ -42,6 +44,6 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
   markdown: {
-    remarkPlugins: [],
+    remarkPlugins: [remarkChirpyPrompts, remarkMermaidBlock],
   },
 });

@@ -1,0 +1,89 @@
+---
+import type { PostEntry } from '../../lib/posts';
+import {
+  formatLogDate,
+  getCategoryAura,
+  getPostSlug,
+  getReadingTime,
+  slugifyTaxonomy,
+} from '../../lib/posts';
+import { SITE_CONFIG } from '../../config/site';
+import { getLabels } from '../../config/labels';
+
+interface Props {
+  post: PostEntry;
+  logCode: string;
+}
+
+const { post, logCode } = Astro.props;
+const labels = getLabels(SITE_CONFIG.lang);
+
+const slug = getPostSlug(post.id);
+const href = `/posts/${slug}/`;
+const primaryCategory = post.data.categories[0] ?? 'General';
+const auraColor = getCategoryAura(primaryCategory);
+const categorySlugs = post.data.categories.map((c) => slugifyTaxonomy(c)).join(',');
+const readingMinutes = getReadingTime(post.body ?? '');
+const formattedDate = formatLogDate(post.data.date, 'short');
+const isoDate = formatLogDate(post.data.date, 'iso');
+---
+
+<article
+  class="aether-post-card"
+  data-categories={categorySlugs}
+  data-category-primary={slugifyTaxonomy(primaryCategory)}
+>
+  <a
+    href={href}
+    class="group block aether-slab-framed p-4 sm:p-5 hover:border-[var(--border-strong)] hover:bg-[var(--bg-slab-hover)] transition-colors"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+      <div class="flex flex-wrap items-center gap-2 min-w-0">
+        <span class="font-mono-meta text-xs font-semibold tracking-wider text-[var(--accent-primary-ink)]">
+          {logCode}
+        </span>
+        <span class="text-[var(--border-strong)] text-xs" aria-hidden="true">/</span>
+        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 font-mono text-[11px] text-[var(--text-secondary)]">
+          <span
+            class="w-1.5 h-1.5 rounded-full shrink-0"
+            style={`background-color: ${auraColor};`}
+            aria-hidden="true"
+          ></span>
+          <span class="truncate">{primaryCategory}</span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2 font-mono-meta text-xs text-[var(--text-muted)] shrink-0">
+        <time datetime={isoDate}>{formattedDate}</time>
+        <span aria-hidden="true">·</span>
+        <span>{labels.common.readingTime(readingMinutes)}</span>
+      </div>
+    </div>
+
+    <h2 class="text-base sm:text-lg font-semibold tracking-tight leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent-primary-ink)] transition-colors">
+      {post.data.title}
+    </h2>
+
+    {post.data.description ? (
+      <p class="mt-1.5 text-sm text-[var(--text-secondary)] leading-relaxed line-clamp-2">
+        {post.data.description}
+      </p>
+    ) : null}
+
+    <div class="mt-3 flex items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+        {post.data.tags.slice(0, 3).map((tag) => (
+          <span class="font-mono text-[11px] text-[var(--text-muted)]">
+            #{tag}
+          </span>
+        ))}
+      </div>
+      <span
+        class="font-mono text-xs text-[var(--text-muted)] group-hover:text-[var(--accent-primary-ink)] group-hover:translate-x-0.5 transition-all shrink-0"
+        aria-hidden="true"
+      >
+        →
+      </span>
+    </div>
+  </a>
+</article>

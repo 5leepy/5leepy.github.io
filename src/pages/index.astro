@@ -1,0 +1,281 @@
+---
+import OsShell from '../layouts/OsShell.astro';
+import PostCard from '../components/logs/PostCard.astro';
+import { SITE_CONFIG } from '../config/site';
+import { HOMELAB_CONFIG } from '../config/homelab';
+import { getLabels } from '../config/labels';
+import {
+  getCategoryAura,
+  getPublishedPosts,
+  slugifyTaxonomy,
+} from '../lib/posts';
+
+const labels = getLabels(SITE_CONFIG.lang);
+const posts = await getPublishedPosts();
+
+const quickLinks = SITE_CONFIG.social.filter((s) =>
+  ['portfolio', 'agency', 'github'].includes(s.kind),
+);
+
+// Build unique category pills ordered by SITE_CONFIG.categoryAuras first
+const categoryCounts = new Map<string, number>();
+for (const post of posts) {
+  for (const cat of post.data.categories) {
+    categoryCounts.set(cat, (categoryCounts.get(cat) ?? 0) + 1);
+  }
+}
+
+const orderedCategoryNames = [
+  ...Object.keys(SITE_CONFIG.categoryAuras).filter((c) => categoryCounts.has(c)),
+  ...Array.from(categoryCounts.keys())
+    .filter((c) => !(c in SITE_CONFIG.categoryAuras))
+    .sort((a, b) => a.localeCompare(b)),
+];
+
+const categoryFilters = orderedCategoryNames.map((name) => ({
+  name,
+  slug: slugifyTaxonomy(name),
+  color: getCategoryAura(name),
+  count: categoryCounts.get(name) ?? 0,
+}));
+---
+
+<OsShell
+  activeModule="logs"
+  breadcrumb="~/logs"
+  showWakeup={true}
+  auraColor={SITE_CONFIG.defaultAura}
+>
+  <div class="space-y-8" data-pagefind-ignore>
+    <!-- Hero Chamfered Data Slab -->
+    <section class="aether-slab p-5 sm:p-7">
+      <div class="aether-scan-bar" aria-hidden="true"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_270px] gap-6 items-start">
+        <div class="space-y-3.5">
+          <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-[var(--accent-primary-ink)]">
+            <span>{SITE_CONFIG.osName}</span>
+            <span class="text-[var(--border-strong)]" aria-hidden="true">·</span>
+            <span class="text-[var(--text-muted)]">{SITE_CONFIG.osVersion}</span>
+            <span class="text-[var(--border-strong)]" aria-hidden="true">·</span>
+            <span class="text-[var(--text-muted)]">{SITE_CONFIG.location}</span>
+          </div>
+
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight leading-tight text-[var(--text-primary)]">
+            {SITE_CONFIG.tagline}
+          </h1>
+
+          <p class="text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed max-w-2xl">
+            {SITE_CONFIG.description}
+          </p>
+
+          {quickLinks.length > 0 ? (
+            <div class="pt-1 flex flex-wrap items-center gap-2">
+              {quickLinks.map((link) => (
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 font-mono text-xs text-[var(--text-secondary)] hover:text-[var(--accent-primary-ink)] hover:border-[var(--border-strong)] transition-colors"
+                >
+                  <span>{link.label}</span>
+                  <span class="text-[var(--text-muted)]" aria-hidden="true">↗</span>
+                </a>
+              ))}
+            </div>
+          ) : null}
+        </div>
+
+        {SITE_CONFIG.features.homelab ? (
+          <a
+            href="/homelab/"
+            class="group aether-slab-framed p-4 hover:border-[var(--border-strong)] hover:bg-[var(--bg-slab-hover)] transition-colors block"
+          >
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                <span class="w-2 h-2 rounded-full bg-[#10B981]" aria-hidden="true"></span>
+                <span>NODE // {HOMELAB_CONFIG.hostname}</span>
+              </span>
+              <span
+                class="font-mono text-xs text-[var(--text-muted)] group-hover:text-[var(--accent-primary-ink)] transition-colors"
+                aria-hidden="true"
+              >
+                →
+              </span>
+            </div>
+
+            <div class="text-xs font-semibold text-[var(--text-primary)] leading-snug">
+              {HOMELAB_CONFIG.architectureSummary}
+            </div>
+            <div class="mt-1.5 font-mono text-[11px] text-[var(--text-secondary)]">
+              {HOMELAB_CONFIG.powerProfile}
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-[var(--border-hairline)] flex items-center justify-between font-mono text-[11px] text-[var(--text-muted)]">
+              <span>{HOMELAB_CONFIG.nodes.length} active nodes</span>
+              <span class="text-[var(--accent-primary-ink)]">Inspect topology</span>
+            </div>
+          </a>
+        ) : null}
+      </div>
+    </section>
+
+    <!-- Topic Filter Bar + Logbook Feed -->
+    <section class="space-y-4" aria-labelledby="logs-feed-heading">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <h2
+            id="logs-feed-heading"
+            class="font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]"
+          >
+            FIELD LOGS
+          </h2>
+          <span
+            id="aether-filter-count"
+            class="font-mono-meta text-xs px-2 py-0.5 rounded border border-[var(--border-hairline)] bg-[var(--bg-slab)] text-[var(--text-secondary)]"
+          >
+            {labels.common.postsCount(posts.length)}
+          </span>
+        </div>
+
+        <div
+          id="aether-topic-filters"
+          class="flex flex-wrap items-center gap-1.5"
+          role="group"
+          aria-label="Filter logbook by topic"
+          data-default-aura={SITE_CONFIG.defaultAura}
+          data-total-count={posts.length}
+          data-lang={SITE_CONFIG.lang}
+        >
+          <button
+            type="button"
+            data-filter-slug="all"
+            data-aura={SITE_CONFIG.defaultAura}
+            aria-pressed="true"
+            class="aether-filter-pill is-active inline-flex items-center gap-1.5 px-2.5 py-1 rounded border text-xs font-mono transition-colors cursor-pointer"
+          >
+            <span>{labels.common.allTopics}</span>
+            <span class="text-[11px] opacity-75">{posts.length}</span>
+          </button>
+
+          {categoryFilters.map((cat) => (
+            <button
+              type="button"
+              data-filter-slug={cat.slug}
+              data-aura={cat.color}
+              aria-pressed="false"
+              class="aether-filter-pill inline-flex items-center gap-1.5 px-2.5 py-1 rounded border text-xs font-mono transition-colors cursor-pointer"
+            >
+              <span
+                class="w-1.5 h-1.5 rounded-full shrink-0"
+                style={`background-color: ${cat.color};`}
+                aria-hidden="true"
+              ></span>
+              <span>{cat.name}</span>
+              <span class="text-[11px] opacity-75">{cat.count}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {posts.length > 0 ? (
+        <div id="aether-post-list" class="space-y-3">
+          {posts.map((post, idx) => {
+            const logNumber = posts.length - idx;
+            const logCode = `LOG.${String(logNumber).padStart(2, '0')}`;
+            return <PostCard post={post} logCode={logCode} />;
+          })}
+        </div>
+      ) : (
+        <div class="aether-slab-framed p-8 text-center font-mono text-sm text-[var(--text-muted)]">
+          {labels.common.noResults}
+        </div>
+      )}
+
+      <div
+        id="aether-filter-empty"
+        class="hidden aether-slab-framed p-8 text-center font-mono text-sm text-[var(--text-muted)]"
+      >
+        {labels.common.noResults}
+      </div>
+    </section>
+  </div>
+</OsShell>
+
+<style>
+  .aether-filter-pill {
+    border-color: var(--border-hairline);
+    background-color: var(--bg-slab);
+    color: var(--text-secondary);
+  }
+
+  .aether-filter-pill:hover {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+  }
+
+  .aether-filter-pill.is-active {
+    border-color: var(--accent-primary);
+    background-color: var(--accent-primary-soft);
+    color: var(--accent-primary-ink);
+  }
+</style>
+
+<script>
+  function initTopicFilters() {
+    const filterWrap = document.getElementById('aether-topic-filters');
+    const postList = document.getElementById('aether-post-list');
+    const countBadge = document.getElementById('aether-filter-count');
+    const emptyNotice = document.getElementById('aether-filter-empty');
+    if (!filterWrap || !postList) return;
+
+    const defaultAura = filterWrap.dataset.defaultAura || '#38BDF8';
+    const lang = filterWrap.dataset.lang === 'en' ? 'en' : 'id';
+    const formatCount = (n: number) => (lang === 'en' ? `${n} entries` : `${n} entri`);
+
+    const buttons = Array.from(
+      filterWrap.querySelectorAll<HTMLButtonElement>('.aether-filter-pill'),
+    );
+    const cards = Array.from(
+      postList.querySelectorAll<HTMLElement>('.aether-post-card'),
+    );
+
+    const applyFilter = (slug: string, aura: string) => {
+      let visibleCount = 0;
+
+      for (const card of cards) {
+        const categories = (card.dataset.categories || '').split(',').filter(Boolean);
+        const matches = slug === 'all' || categories.includes(slug);
+        card.classList.toggle('hidden', !matches);
+        if (matches) visibleCount += 1;
+      }
+
+      for (const btn of buttons) {
+        const active = btn.dataset.filterSlug === slug;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      }
+
+      document.documentElement.style.setProperty('--aura-color', aura || defaultAura);
+
+      if (countBadge) {
+        countBadge.textContent = formatCount(visibleCount);
+      }
+      if (emptyNotice) {
+        emptyNotice.classList.toggle('hidden', visibleCount > 0);
+      }
+    };
+
+    for (const btn of buttons) {
+      if (btn.dataset.bound === '1') continue;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', () => {
+        const slug = btn.dataset.filterSlug || 'all';
+        const aura = btn.dataset.aura || defaultAura;
+        applyFilter(slug, aura);
+      });
+    }
+  }
+
+  initTopicFilters();
+  document.addEventListener('astro:page-load', initTopicFilters);
+</script>

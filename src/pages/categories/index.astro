@@ -1,0 +1,96 @@
+---
+import OsShell from '../../layouts/OsShell.astro';
+import { SITE_CONFIG } from '../../config/site';
+import { getLabels } from '../../config/labels';
+import {
+  getCategoryAura,
+  getPublishedPosts,
+  slugifyTaxonomy,
+} from '../../lib/posts';
+
+const labels = getLabels(SITE_CONFIG.lang);
+const posts = await getPublishedPosts();
+
+const categoryMap = new Map<string, { name: string; slug: string; color: string; count: number }>();
+
+for (const post of posts) {
+  for (const cat of post.data.categories) {
+    const slug = slugifyTaxonomy(cat);
+    const existing = categoryMap.get(slug);
+    if (existing) {
+      existing.count += 1;
+    } else {
+      categoryMap.set(slug, {
+        name: cat,
+        slug,
+        color: getCategoryAura(cat),
+        count: 1,
+      });
+    }
+  }
+}
+
+const categories = Array.from(categoryMap.values()).sort(
+  (a, b) => b.count - a.count || a.name.localeCompare(b.name),
+);
+---
+
+<OsShell
+  title="Categories"
+  description={`Daftar topik dan kategori artikel di ${SITE_CONFIG.title}.`}
+  activeModule="logs"
+  breadcrumb="~/logs/categories"
+  showWakeup={false}
+>
+  <div class="space-y-8" data-pagefind-ignore>
+    <header class="aether-slab p-5 sm:p-7">
+      <div class="aether-scan-bar" aria-hidden="true"></div>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="space-y-1.5">
+          <div class="font-mono text-xs uppercase tracking-widest text-[var(--accent-primary-ink)]">
+            TAXONOMY // CATEGORIES
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+            Categories
+          </h1>
+        </div>
+        <span class="font-mono-meta text-xs px-2.5 py-1 rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 text-[var(--text-secondary)]">
+          {categories.length} topics
+        </span>
+      </div>
+    </header>
+
+    {categories.length > 0 ? (
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {categories.map((cat) => (
+          <a
+            href={`/categories/${cat.slug}/`}
+            class="group aether-slab-framed p-4 sm:p-5 flex items-center justify-between gap-4 hover:border-[var(--border-strong)] hover:bg-[var(--bg-slab-hover)] transition-colors"
+          >
+            <div class="flex items-center gap-3 min-w-0">
+              <span
+                class="w-3 h-3 rounded-full shrink-0"
+                style={`background-color: ${cat.color};`}
+                aria-hidden="true"
+              ></span>
+              <span class="text-base font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-primary-ink)] transition-colors truncate">
+                {cat.name}
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2 font-mono-meta text-xs text-[var(--text-muted)] shrink-0">
+              <span>{labels.common.postsCount(cat.count)}</span>
+              <span class="group-hover:text-[var(--accent-primary-ink)] transition-colors" aria-hidden="true">
+                →
+              </span>
+            </div>
+          </a>
+        ))}
+      </div>
+    ) : (
+      <div class="aether-slab-framed p-8 text-center font-mono text-sm text-[var(--text-muted)]">
+        {labels.common.noResults}
+      </div>
+    )}
+  </div>
+</OsShell>

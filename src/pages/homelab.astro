@@ -1,0 +1,209 @@
+---
+import OsShell from '../layouts/OsShell.astro';
+import HomelabMap, { type RelatedPostSummary } from '../components/homelab/HomelabMap.tsx';
+import { HOMELAB_CONFIG } from '../config/homelab';
+import { SITE_CONFIG } from '../config/site';
+import { formatLogDate, getPostSlug, getPublishedPosts } from '../lib/posts';
+
+const posts = await getPublishedPosts();
+const relatedPosts: Record<string, RelatedPostSummary> = {};
+
+for (const post of posts) {
+  const slug = getPostSlug(post.id);
+  relatedPosts[slug] = {
+    slug,
+    title: post.data.title,
+    date: formatLogDate(post.data.date, 'short'),
+    category: post.data.categories[0],
+  };
+}
+---
+
+<OsShell
+  title="Homelab"
+  description={`Topologi interaktif dan catatan arsitektur home lab ${HOMELAB_CONFIG.hostname}: ${HOMELAB_CONFIG.architectureSummary}`}
+  activeModule="homelab"
+  breadcrumb="~/homelab"
+  auraColor="#10B981"
+  showWakeup={false}
+>
+  <div class="space-y-8" data-pagefind-body>
+    <!-- Node Overview Header -->
+    <section class="aether-slab p-5 sm:p-7 space-y-4">
+      <div class="aether-scan-bar" aria-hidden="true"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+        <span class="uppercase tracking-widest text-[#10B981]">
+          NODE // {HOMELAB_CONFIG.hostname}
+        </span>
+        <span class="px-2 py-0.5 rounded border border-[#10B981]/40 bg-[#10B981]/10 text-[#10B981]">
+          {HOMELAB_CONFIG.powerProfile}
+        </span>
+      </div>
+
+      <div class="space-y-2">
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+          Homelab Declarative Map
+        </h1>
+        <p class="text-sm sm:text-base text-[var(--text-secondary)] max-w-3xl leading-relaxed">
+          {HOMELAB_CONFIG.architectureSummary} — setup server rumahan 24/7 yang simpel, irit listrik, dan jalan di atas satu laptop bekas (<code>{HOMELAB_CONFIG.hostname}</code>).
+        </p>
+      </div>
+    </section>
+
+    <!-- Top Hardware Spec Strip -->
+    <section aria-label="Spesifikasi Hardware Homelab" class="space-y-3">
+      <h2 class="font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]">
+        01 // Hardware Telemetry Strip
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {HOMELAB_CONFIG.hardware.map((spec) => (
+          <div class="aether-slab-framed p-4 space-y-1">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+              {spec.label}
+            </div>
+            <div class="text-sm sm:text-base font-semibold text-[var(--text-primary)]">
+              {spec.value}
+            </div>
+            <p class="text-xs text-[var(--text-secondary)] leading-relaxed">
+              {spec.detail}
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Interactive 3-Column Topology & Inspector -->
+    <section aria-label="Topologi Arsitektur Homelab" class="space-y-3">
+      <h2 class="font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]">
+        02 // Interactive Topology &amp; Signal Map
+      </h2>
+      <HomelabMap
+        client:load
+        nodes={HOMELAB_CONFIG.nodes}
+        edges={HOMELAB_CONFIG.edges}
+        relatedPosts={relatedPosts}
+      />
+    </section>
+
+    <!-- Full Narrative & Architecture Lessons (preserved from _tabs/homelab.md) -->
+    <section aria-label="Catatan Arsitektur dan Pelajaran Penting" class="aether-slab-framed p-5 sm:p-8">
+      <article class="aether-prose">
+        <h2>Catatan Setup &amp; Stack Layanan</h2>
+        <p>
+          Di halaman ini saya catat <em>setup</em> <strong>home lab</strong> rumahan yang saya pakai sehari-hari — simpel, irit listrik, dan jalan di atas satu laptop bekas (<code>{HOMELAB_CONFIG.hostname}</code>) yang saya sulap jadi server 24/7. Daripada beli perangkat <em>enterprise</em> yang mahal dan berisik, yang paling saya kejar di sini cuma tiga hal: stabil, gampang dirawat, dan serba otomatis.
+        </p>
+        <p>
+          Arsitekturnya bersifat <strong>hybrid Windows + WSL2 (Debian 12)</strong> di mesin yang sama: sebagian layanan jalan <em>native</em> di Windows (dengan penyimpanan media utama di <code>D:\Media</code>), sementara seluruh <em>container</em> Docker jalan rapi di dalam WSL2 Debian 12.
+        </p>
+
+        <h2>Spesifikasi Hardware</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Komponen</th>
+              <th>Spesifikasi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Perangkat</strong></td>
+              <td><strong>Lenovo ThinkPad E14 (Gen 1)</strong></td>
+            </tr>
+            <tr>
+              <td><strong>CPU</strong></td>
+              <td><strong>Intel Core i5-10210U</strong> (4 Cores / 8 Threads, TDP 15W hemat daya)</td>
+            </tr>
+            <tr>
+              <td><strong>RAM</strong></td>
+              <td><strong>16 GB DDR4</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Storage 1 (OS &amp; Docker)</strong></td>
+              <td><strong>512 GB NVMe SSD</strong> (<code>C:\</code> — Windows 11 Pro, WSL2, Docker, &amp; repo kerja)</td>
+            </tr>
+            <tr>
+              <td><strong>Storage 2 (Media)</strong></td>
+              <td><strong>1 TB 2.5&quot; SATA HDD</strong> (<code>D:\Media</code> — pustaka Jellyfin &amp; <em>*arr stack</em>)</td>
+            </tr>
+            <tr>
+              <td><strong>Jaringan</strong></td>
+              <td><strong>1 Gbps Ethernet LAN</strong> (koneksi utama server) + Wi-Fi 6</td>
+            </tr>
+            <tr>
+              <td><strong>Daya</strong></td>
+              <td>Baterai internal berfungsi sebagai <strong>UPS alami</strong> saat listrik padam</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2>Stack Layanan yang Lagi Jalan</h2>
+        <p>
+          Untuk layanan berbasis <em>container</em>, semuanya jalan di <strong>Docker</strong> di dalam WSL2 pakai <code>docker-compose.yml</code> per <em>stack</em>, biar rapi, nggak saling ganggu, dan gampang kalau sewaktu-waktu mau dipindah atau di-<em>backup</em>.
+        </p>
+
+        <h3>1. Manajemen Container</h3>
+        <ul>
+          <li>
+            <strong><a href="https://github.com/louislam/dockge" target="_blank" rel="noopener noreferrer">Dockge</a></strong> — manajer <em>stack</em> Docker Compose berbasis web yang enteng banget dan fokus langsung ke file <code>compose.yaml</code>. Saya suka Dockge karena nggak nyembunyiin konfigurasi di balik UI yang ribet; apa pun yang diubah di UI langsung kesimpan jadi file Compose standar yang gampang dibaca, diedit lewat terminal, atau di-<em>backup</em>.
+          </li>
+        </ul>
+
+        <h3>2. Jaringan &amp; DNS</h3>
+        <ul>
+          <li>
+            <strong><a href="https://pi-hole.net/" target="_blank" rel="noopener noreferrer">Pi-hole</a></strong> — DNS <em>sinkhole</em> buat ngeblokir iklan dan <em>tracker</em> di satu jaringan rumah sekaligus. Begitu DNS rumah diarahkan ke Pi-hole, semua perangkat — dari laptop, HP, sampai Smart TV — langsung ke-cover tanpa perlu repot pasang ekstensi satu-satu.
+          </li>
+          <li>
+            <strong><a href="https://tailscale.com/" target="_blank" rel="noopener noreferrer">Tailscale</a></strong> — <em>mesh</em> VPN berbasis WireGuard buat akses aman jarak jauh antar perangkat, seperti laptop lain dan HP. Mau cek status server atau buka layanan rumah dari luar jaringan lokal tinggal nyalain Tailscale tanpa perlu repot buka <em>port forwarding</em> di router.
+          </li>
+        </ul>
+
+        <h3>3. Media</h3>
+        <ul>
+          <li>
+            <strong><a href="https://jellyfin.org/" target="_blank" rel="noopener noreferrer">Jellyfin</a></strong> — <em>media server</em> yang jalan <em>native</em> di Windows (port <code>8096</code>) dan langsung baca koleksi dari <code>D:\Media</code>. Semua film dan serial yang udah di-<em>download</em> langsung ke-indeks rapi lengkap dengan poster, sinopsis, dan <em>subtitle</em>, siap ditonton dari Smart TV, laptop, maupun HP.
+          </li>
+        </ul>
+
+        <h3>4. Otomasi Media (*arr Stack)</h3>
+        <p>
+          Biar urusan koleksi tontonan keluarga di rumah jalan otomatis, saya pasang ekosistem <em>*arr</em> di Docker WSL2 yang saling nyambung:
+        </p>
+        <ul>
+          <li><strong>Prowlarr</strong> — pusat <em>indexer</em> yang otomatis nyinkronin setting ke aplikasi <em>*arr</em> lainnya.</li>
+          <li><strong>FlareSolverr</strong> — <em>proxy server</em> pendamping buat ngebantu Prowlarr ngelewatin proteksi Cloudflare di beberapa <em>indexer</em>.</li>
+          <li><strong>Sonarr</strong> — buat ngatur dan nyari serial TV secara otomatis.</li>
+          <li><strong>Radarr</strong> — sama kayak Sonarr, tapi khusus buat film.</li>
+          <li><strong>Bazarr</strong> — urusan <em>download subtitle</em> otomatis yang nyambung langsung ke Sonarr dan Radarr.</li>
+          <li><strong>Jellyseerr</strong> — halaman web yang rapi buat <em>request</em> film atau serial, jadi anggota keluarga di rumah tinggal klik aja.</li>
+          <li><strong>qBittorrent</strong> — <em>download client</em> utama yang terhubung ke alur kerja <em>*arr</em> stack.</li>
+        </ul>
+
+        <h2>Catatan Arsitektur &amp; Pelajaran Penting</h2>
+        <p>
+          Salah satu pelajaran paling berharga pas ngoprek <em>media stack</em> di Docker itu soal <strong>struktur folder dan <em>hardlink</em></strong>.
+        </p>
+        <p>
+          Awalnya, saya misahin volume <code>/downloads</code> dan <code>/tv</code> atau <code>/movies</code> sebagai <em>bind mount</em> terpisah ke dalam <em>container</em>. Akibatnya, proses pindahin file jadi lemot banget karena sistem nganggep itu dua <em>filesystem</em> yang beda — jadinya harus <em>copy &amp; delete</em>, bikin disk kerja keras dan makan <em>storage</em> dobel buat sementara.
+        </p>
+        <p>
+          Solusinya ternyata simpel: pakai <strong>unified volume mount</strong> di level <em>root</em> data (ngikutin saran dari TRaSH Guides). Di <em>setup</em> ini, folder penyimpanan media di Windows (<code>D:\Media</code>) diakses dari WSL2 lewat <code>/mnt/d/Media</code>, lalu di-<em>mapping</em> jadi satu folder induk (misalnya ke <code>/data</code> di dalam <em>container</em>) yang isinya udah terstruktur buat kebutuhan <em>download</em> dan koleksi media buat dibaca Jellyfin. Dengan satu titik <em>mount</em> yang sama di Sonarr, Radarr, dan qBittorrent:
+        </p>
+        <ul>
+          <li><strong>Hardlink</strong> langsung jalan instan tanpa makan ruang penyimpanan dua kali.</li>
+          <li>Proses <em>atomic move</em> beres seketika pas file selesai di-<em>download</em>, jadi disk laptop nggak tersiksa.</li>
+          <li>Urusan <em>permission</em> (<code>PUID/PGID</code>) juga jadi jauh lebih konsisten di semua <em>container</em>.</li>
+        </ul>
+
+        <aside class="aether-callout aether-callout--tip">
+          <div class="aether-callout__label">Catatan Pemeliharaan</div>
+          <div class="aether-callout__body">
+            <p>
+              Catatan ini bakal terus di-update seiring bertambahnya layanan baru atau eksperimen ngoprek berikutnya di rumah — {SITE_CONFIG.author.name}.
+            </p>
+          </div>
+        </aside>
+      </article>
+    </section>
+  </div>
+</OsShell>

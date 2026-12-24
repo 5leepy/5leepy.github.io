@@ -1,0 +1,91 @@
+---
+import OsShell from '../../layouts/OsShell.astro';
+import PostCard from '../../components/logs/PostCard.astro';
+import { SITE_CONFIG } from '../../config/site';
+import { getLabels } from '../../config/labels';
+import {
+  getCategoryAura,
+  getPublishedPosts,
+  slugifyTaxonomy,
+  type PostEntry,
+} from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const total = posts.length;
+
+  const grouped = new Map<
+    string,
+    { categoryName: string; items: { post: PostEntry; logCode: string }[] }
+  >();
+
+  posts.forEach((post, idx) => {
+    const logCode = `LOG.${String(total - idx).padStart(2, '0')}`;
+    for (const cat of post.data.categories) {
+      const slug = slugifyTaxonomy(cat);
+      const bucket = grouped.get(slug) ?? { categoryName: cat, items: [] };
+      bucket.items.push({ post, logCode });
+      grouped.set(slug, bucket);
+    }
+  });
+
+  return Array.from(grouped.entries()).map(([slug, data]) => ({
+    params: { category: slug },
+    props: {
+      slug,
+      categoryName: data.categoryName,
+      items: data.items,
+    },
+  }));
+}
+
+const { slug, categoryName, items } = Astro.props;
+const labels = getLabels(SITE_CONFIG.lang);
+const auraColor = getCategoryAura(categoryName);
+---
+
+<OsShell
+  title={categoryName}
+  description={`Entri logbook dalam kategori ${categoryName} di ${SITE_CONFIG.title}.`}
+  activeModule="logs"
+  breadcrumb={`~/logs/categories/${slug}`}
+  auraColor={auraColor}
+  showWakeup={false}
+>
+  <div class="space-y-6" data-pagefind-ignore>
+    <header class="aether-slab p-5 sm:p-7 space-y-3">
+      <div class="aether-scan-bar" aria-hidden="true"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <a
+          href="/categories/"
+          class="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--text-muted)] hover:text-[var(--accent-primary-ink)] transition-colors"
+        >
+          <span aria-hidden="true">←</span>
+          <span>All Categories</span>
+        </a>
+
+        <span class="font-mono-meta text-xs px-2.5 py-1 rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 text-[var(--text-secondary)]">
+          {labels.common.postsCount(items.length)}
+        </span>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span
+          class="w-3.5 h-3.5 rounded-full shrink-0"
+          style={`background-color: ${auraColor};`}
+          aria-hidden="true"
+        ></span>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+          {categoryName}
+        </h1>
+      </div>
+    </header>
+
+    <div class="space-y-3">
+      {items.map(({ post, logCode }) => (
+        <PostCard post={post} logCode={logCode} />
+      ))}
+    </div>
+  </div>
+</OsShell>

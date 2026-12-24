@@ -1,0 +1,121 @@
+---
+import { SITE_CONFIG } from '../../config/site';
+import { getLabels } from '../../config/labels';
+
+export interface TocHeading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: TocHeading[];
+  showTitle?: boolean;
+}
+
+const { headings, showTitle = true } = Astro.props;
+const labels = getLabels(SITE_CONFIG.lang);
+const filtered = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{filtered.length > 0 ? (
+  <nav aria-label={labels.common.tableOfContents} class="aether-toc">
+    {showTitle ? (
+      <div class="font-mono text-[11px] uppercase tracking-widest text-[var(--text-muted)] mb-2.5">
+        {labels.common.tableOfContents}
+      </div>
+    ) : null}
+    <ul class="space-y-1 border-l border-[var(--border-hairline)]">
+      {filtered.map((heading) => (
+        <li>
+          <a
+            href={`#${heading.slug}`}
+            data-toc-slug={heading.slug}
+            class:list={[
+              'aether-toc-link block py-1 text-xs leading-snug border-l-2 -ml-px border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors',
+              heading.depth === 3 ? 'pl-5' : 'pl-3',
+            ]}
+          >
+            {heading.text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+) : null}
+
+<style>
+  .aether-toc-link.is-active {
+    border-left-color: var(--accent-primary);
+    color: var(--accent-primary-ink);
+    font-weight: 600;
+  }
+</style>
+
+<script>
+  let activeObserver: IntersectionObserver | null = null;
+
+  function initTocScrollspy() {
+    if (activeObserver) {
+      activeObserver.disconnect();
+      activeObserver = null;
+    }
+
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.aether-toc-link'));
+    if (links.length === 0) return;
+
+    const slugs = Array.from(
+      new Set(links.map((l) => l.dataset.tocSlug).filter((s): s is string => Boolean(s))),
+    );
+    const headings = slugs
+      .map((slug) => document.getElementById(slug))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (headings.length === 0) return;
+
+    const setActive = (slug: string) => {
+      for (const link of links) {
+        const isMatch = link.dataset.tocSlug === slug;
+        link.classList.toggle('is-active', isMatch);
+        if (isMatch) {
+          link.setAttribute('aria-current', 'true');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      }
+    };
+
+    // Default highlight to first heading until scroll moves
+    setActive(headings[0].id);
+
+    const visibleMap = new Map<string, boolean>();
+    activeObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          visibleMap.set(entry.target.id, entry.isIntersecting);
+        }
+        const firstVisible = headings.find((h) => visibleMap.get(h.id));
+        if (firstVisible) {
+          setActive(firstVisible.id);
+        }
+      },
+      {
+        rootMargin: '-64px 0px -65% 0px',
+        threshold: 0,
+      },
+    );
+
+    for (const h of headings) {
+      activeObserver.observe(h);
+    }
+  }
+
+  initTocScrollspy();
+  document.addEventListener('astro:page-load', initTocScrollspy);
+  document.addEventListener('astro:before-swap', () => {
+    if (activeObserver) {
+      activeObserver.disconnect();
+      activeObserver = null;
+    }
+  });
+</script>
