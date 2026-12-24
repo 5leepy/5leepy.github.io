@@ -53,7 +53,7 @@ const STATUS_META: Record<
 
 function NodeIcon({ column, id }: { column: HomelabNode['column']; id: string }) {
   if (id === 'storage') return <HardDrive className="w-4 h-4 shrink-0" aria-hidden="true" />;
-  if (id === 'pihole' || id === 'tailscale') return <Network className="w-4 h-4 shrink-0" aria-hidden="true" />;
+  if (id === 'ingress' || id === 'tailscale') return <Network className="w-4 h-4 shrink-0" aria-hidden="true" />;
   if (column === 'host') return <Cpu className="w-4 h-4 shrink-0" aria-hidden="true" />;
   if (column === 'bridge') return <Layers className="w-4 h-4 shrink-0" aria-hidden="true" />;
   return <Server className="w-4 h-4 shrink-0" aria-hidden="true" />;
@@ -72,9 +72,9 @@ export default function HomelabMap({ nodes, edges, relatedPosts }: HomelabMapPro
 
   const columns = useMemo(
     () => [
-      { key: 'host' as const, code: '01', title: 'Host OS' },
-      { key: 'bridge' as const, code: '02', title: 'WSL2 Bridge' },
-      { key: 'service' as const, code: '03', title: 'Services' },
+      { key: 'host' as const, code: '01', title: 'Host & Storage' },
+      { key: 'bridge' as const, code: '02', title: 'Network & Ingress' },
+      { key: 'service' as const, code: '03', title: 'Docker Stacks' },
     ],
     []
   );
