@@ -28,26 +28,23 @@ for (const post of posts) {
   showWakeup={false}
 >
   <div class="space-y-8" data-pagefind-body>
-    <!-- Node Overview Header -->
-    <section class="aether-slab p-5 sm:p-7 space-y-4">
-      <div class="aether-scan-bar" aria-hidden="true"></div>
-      <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-        <span class="uppercase tracking-widest text-[var(--status-online)]">
+    <!-- Node Overview Header (unboxed, matching homepage rhythm) -->
+    <section class="pt-2 space-y-3 border-b border-[var(--border-hairline)] pb-6">
+      <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs">
+        <span class="inline-flex items-center gap-1.5 uppercase tracking-widest text-[var(--status-online)]">
+          <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--status-online);" aria-hidden="true"></span>
           NODE // {HOMELAB_CONFIG.hostname}
         </span>
-        <span class="px-2 py-0.5 rounded border border-[var(--status-online-border)] bg-[var(--status-online-bg)] text-[var(--status-online)]">
-          {HOMELAB_CONFIG.powerProfile}
-        </span>
+        <span class="text-[var(--border-strong)]" aria-hidden="true">·</span>
+        <span class="text-[var(--text-muted)]">{HOMELAB_CONFIG.powerProfile}</span>
       </div>
 
-      <div class="space-y-2">
-        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
-          Homelab Declarative Map
-        </h1>
-        <p class="text-sm sm:text-base text-[var(--text-secondary)] max-w-3xl leading-relaxed">
-          {HOMELAB_CONFIG.architectureSummary} — setup server rumahan 24/7 yang simpel, irit listrik, dan jalan di atas satu laptop bekas (<code>{HOMELAB_CONFIG.hostname}</code>).
-        </p>
-      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+        Homelab Declarative Map
+      </h1>
+      <p class="text-sm sm:text-base text-[var(--text-secondary)] max-w-3xl leading-relaxed">
+        {HOMELAB_CONFIG.architectureSummary} — server rumahan 24/7 yang simpel, irit listrik, dan jalan di atas satu laptop bekas (<code>{HOMELAB_CONFIG.hostname}</code>).
+      </p>
     </section>
 
     <!-- Top Hardware Spec Strip -->
@@ -101,26 +98,6 @@ for (const post of posts) {
             </p>
           </div>
         </aside>
-
-        <h2>Spesifikasi Hardware</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Komponen</th>
-              <th>Spesifikasi</th>
-              <th>Keterangan</th>
-            </tr>
-          </thead>
-          <tbody>
-            {HOMELAB_CONFIG.hardware.map((spec) => (
-              <tr>
-                <td><strong>{spec.label}</strong></td>
-                <td><strong>{spec.value}</strong></td>
-                <td>{spec.detail}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
 
         <h2>Stack Layanan (<code>/opt/stacks</code>)</h2>
         <p>

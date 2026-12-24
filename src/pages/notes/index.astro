@@ -21,16 +21,13 @@ const labels = getLabels(SITE_CONFIG.lang);
   breadcrumb="~/notes"
 >
   <div class="space-y-6">
-    <!-- Header Slab -->
-    <section class="aether-slab p-5 sm:p-7 space-y-3">
-      <div class="aether-scan-bar" aria-hidden="true"></div>
-      <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+    <!-- Unboxed Header -->
+    <section class="pt-2 space-y-3 border-b border-[var(--border-hairline)] pb-6">
+      <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
         <span class="uppercase tracking-widest text-[var(--accent-primary-ink)]">
-          02 // QUICK LOGS &amp; TIL
+          02 // Quick Logs &amp; TIL
         </span>
-        <span class="px-2 py-0.5 rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-muted)]">
-          {labels.common.notesCount(notes.length)}
-        </span>
+        <span class="text-[var(--text-muted)]">· {labels.common.notesCount(notes.length)}</span>
       </div>
       <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
         Quick Notes &amp; Snippets
@@ -94,11 +91,9 @@ const labels = getLabels(SITE_CONFIG.lang);
               </div>
 
               {note.data.tags.length > 0 ? (
-                <div class="flex flex-wrap gap-1.5 pt-2 border-t border-[var(--border-hairline)]">
+                <div class="flex flex-wrap gap-x-2.5 gap-y-1 pt-2 border-t border-[var(--border-hairline)] font-mono text-[11px] text-[var(--text-muted)]">
                   {note.data.tags.slice(0, 4).map((tag) => (
-                    <span class="px-2 py-0.5 rounded bg-[var(--bg-canvas)] border border-[var(--border-hairline)] font-mono text-[11px] text-[var(--text-muted)]">
-                      #{tag}
-                    </span>
+                    <span>#{tag}</span>
                   ))}
                 </div>
               ) : null}

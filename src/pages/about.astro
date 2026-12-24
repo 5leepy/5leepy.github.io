@@ -19,11 +19,10 @@ const socialKindLabel: Record<string, string> = {
   breadcrumb="~/entity"
 >
   <div class="space-y-8" data-pagefind-body>
-    <!-- AETHER Identity Slab -->
-    <section class="aether-slab p-5 sm:p-7">
-      <div class="aether-scan-bar" aria-hidden="true"></div>
+    <!-- Unboxed AETHER Identity Header -->
+    <section class="pt-2 pb-6 border-b border-[var(--border-hairline)]">
       <div class="flex flex-col sm:flex-row sm:items-center gap-5">
-        <div class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-md overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-slab-elevated)]">
+        <div class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-2xl overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-slab-elevated)]">
           <img
             src={SITE_CONFIG.author.avatar}
             alt={SITE_CONFIG.author.name}
@@ -36,7 +35,7 @@ const socialKindLabel: Record<string, string> = {
         <div class="space-y-2 min-w-0 flex-1">
           <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
             <span class="uppercase tracking-widest text-[var(--accent-primary-ink)]">
-              ENTITY // @{SITE_CONFIG.author.handle}
+              Entity // @{SITE_CONFIG.author.handle}
             </span>
             <span class="text-[var(--border-strong)]">·</span>
             <span class="text-[var(--text-muted)]">{SITE_CONFIG.location}</span>

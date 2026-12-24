@@ -46,14 +46,14 @@ const { Content } = await render(note);
       </a>
     </div>
 
-    <header class="aether-slab p-5 sm:p-7 space-y-3">
+    <header class="space-y-3 pb-5 border-b border-[var(--border-hairline)]">
       <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--text-muted)]">
         <span class="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
           <span class="w-2 h-2 rounded-full" style={`background-color: ${auraColor};`} aria-hidden="true"></span>
           {note.data.category}
         </span>
         <span>·</span>
-        <time datetime={note.data.date.toISOString()}>{formatLogDate(note.data.date, 'long')}</time>
+        <time datetime={formatLogDate(note.data.date, 'iso')}>{formatLogDate(note.data.date, 'long')}</time>
         <span>·</span>
         <span>{labels.common.readingTime(readingMinutes)}</span>
       </div>
@@ -67,11 +67,9 @@ const { Content } = await render(note);
       </p>
 
       {note.data.tags.length > 0 ? (
-        <div class="flex flex-wrap gap-1.5 pt-2">
+        <div class="flex flex-wrap gap-x-2.5 gap-y-1 pt-1 font-mono text-xs text-[var(--text-muted)]">
           {note.data.tags.map((tag) => (
-            <span class="px-2 py-0.5 rounded bg-[var(--bg-canvas)] border border-[var(--border-hairline)] font-mono text-[11px] text-[var(--text-muted)]">
-              #{tag}
-            </span>
+            <span>#{tag}</span>
           ))}
         </div>
       ) : null}
