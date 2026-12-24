@@ -71,6 +71,10 @@ const labels = getLabels(SITE_CONFIG.lang);
       while (timers.length) clearTimeout(timers.pop());
     }
 
+    if (typeof window.__aetherWakeupCleanup === 'function') {
+      window.__aetherWakeupCleanup();
+    }
+
     function hideBoot() {
       clearTimers();
       overlay.style.opacity = '0';
@@ -79,7 +83,7 @@ const labels = getLabels(SITE_CONFIG.lang);
           overlay.classList.add('hidden');
           overlay.classList.remove('flex');
           overlay.style.opacity = '1';
-        }, 220)
+        }, 280)
       );
       try {
         sessionStorage.setItem('aether_booted', '1');
@@ -95,14 +99,14 @@ const labels = getLabels(SITE_CONFIG.lang);
       overlay.classList.add('flex');
 
       var schedule = [
-        [40, 28],
-        [240, 58],
-        [460, 86],
-        [680, 100],
+        [120, 28],
+        [580, 58],
+        [1080, 86],
+        [1560, 100],
       ];
 
       bootLines.forEach(function (text, i) {
-        var pair = schedule[i] || [i * 200, 100];
+        var pair = schedule[i] || [i * 480, 100];
         timers.push(
           setTimeout(function () {
             var row = document.createElement('div');
@@ -113,7 +117,7 @@ const labels = getLabels(SITE_CONFIG.lang);
         );
       });
 
-      timers.push(setTimeout(hideBoot, 920));
+      timers.push(setTimeout(hideBoot, 2050));
     }
 
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -126,12 +130,14 @@ const labels = getLabels(SITE_CONFIG.lang);
       startBoot();
     }
 
-    if (typeof window.__aetherWakeupCleanup === 'function') {
-      window.__aetherWakeupCleanup();
-    }
-
     function onKeyDown(e) {
       if (e.key === 'Escape' && !overlay.classList.contains('hidden')) {
+        hideBoot();
+      }
+    }
+
+    function onOverlayClick() {
+      if (!overlay.classList.contains('hidden')) {
         hideBoot();
       }
     }
@@ -141,11 +147,13 @@ const labels = getLabels(SITE_CONFIG.lang);
     }
 
     if (skipBtn) skipBtn.addEventListener('click', hideBoot);
+    overlay.addEventListener('click', onOverlayClick);
     document.addEventListener('keydown', onKeyDown);
     window.addEventListener('aether:reboot', onReboot);
 
     window.__aetherWakeupCleanup = function () {
       clearTimers();
+      overlay.removeEventListener('click', onOverlayClick);
       document.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('aether:reboot', onReboot);
     };
