@@ -155,7 +155,7 @@ export default function ControlCenter({
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-label={labels.title}
-        className="flex items-center gap-1.5 px-2 py-1 text-xs font-mono rounded border border-[var(--border-hairline)] bg-[var(--bg-slab)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+        className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono rounded-lg bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-slab)] transition-colors cursor-pointer"
       >
         <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
         <span className="hidden sm:inline">CTL</span>
