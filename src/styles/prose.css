@@ -1,0 +1,316 @@
+/* Readability-First Editorial Prose — 5LEEPY // AETHER */
+
+.aether-prose {
+  font-family: var(--font-reading);
+  font-size: 1rem; /* 16px mobile */
+  line-height: 1.78;
+  color: var(--text-primary);
+  max-width: var(--reader-measure);
+  width: 100%;
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 768px) {
+  .aether-prose {
+    font-size: 1.0625rem; /* 17px desktop */
+  }
+}
+
+:root[data-font="mono"] .aether-prose {
+  font-size: 0.9375rem;
+  line-height: 1.75;
+}
+
+.aether-prose > *:first-child {
+  margin-top: 0;
+}
+
+.aether-prose p {
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+  color: var(--text-primary);
+}
+
+.aether-prose h2 {
+  font-family: var(--font-sans);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  color: var(--text-primary);
+  margin-top: 2.5rem;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border-hairline);
+  scroll-margin-top: 4.5rem;
+}
+
+.aether-prose h3 {
+  font-family: var(--font-sans);
+  font-size: 1.18rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.38;
+  color: var(--text-primary);
+  margin-top: 1.85rem;
+  margin-bottom: 0.65rem;
+  scroll-margin-top: 4.5rem;
+}
+
+.aether-prose h4 {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-top: 1.4rem;
+  margin-bottom: 0.5rem;
+  scroll-margin-top: 4.5rem;
+}
+
+.aether-prose a {
+  color: var(--accent-primary-ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent-primary) 45%, transparent);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color 0.15s ease, color 0.15s ease;
+}
+
+.aether-prose a:hover {
+  text-decoration-color: var(--accent-primary);
+}
+
+.aether-prose strong {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.aether-prose em {
+  color: var(--text-primary);
+}
+
+.aether-prose ul,
+.aether-prose ol {
+  margin-top: 0;
+  margin-bottom: 1.35rem;
+  padding-left: 1.45rem;
+}
+
+.aether-prose ul {
+  list-style-type: disc;
+}
+
+.aether-prose ol {
+  list-style-type: decimal;
+}
+
+.aether-prose li {
+  margin-bottom: 0.45rem;
+}
+
+.aether-prose li > ul,
+.aether-prose li > ol {
+  margin-top: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+
+.aether-prose li::marker {
+  color: var(--text-muted);
+}
+
+.aether-prose hr {
+  border: 0;
+  border-top: 1px solid var(--border-hairline);
+  margin: 2.25rem 0;
+}
+
+/* Inline code only (do not affect Expressive Code blocks) */
+.aether-prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background-color: var(--bg-slab-elevated);
+  border: 1px solid var(--border-hairline);
+  color: var(--accent-primary-ink);
+  padding: 0.12em 0.4em;
+  border-radius: 4px;
+  word-break: break-word;
+}
+
+/* Expressive code block spacing */
+.aether-prose .expressive-code {
+  margin: 1.5rem 0;
+  max-width: 100%;
+}
+
+/* Standard blockquote */
+.aether-prose blockquote {
+  margin: 1.5rem 0;
+  padding: 0.9rem 1.15rem;
+  border-left: 3px solid var(--border-strong);
+  background-color: var(--bg-slab);
+  border-radius: 0 6px 6px 0;
+  color: var(--text-secondary);
+}
+
+.aether-prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* AETHER Callout Boxes (transformed from Chirpy {: .prompt-* } & GFM > [!TYPE]) */
+.aether-callout {
+  margin: 1.5rem 0;
+  padding: 1rem 1.15rem 1rem 1.2rem;
+  border: 1px solid var(--border-hairline);
+  border-left-width: 3px;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.aether-callout__label {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.45rem;
+}
+
+.aether-callout__body > *:first-child {
+  margin-top: 0;
+}
+
+.aether-callout__body > *:last-child {
+  margin-bottom: 0;
+}
+
+.aether-callout__body p {
+  margin-bottom: 0.65rem;
+  color: var(--text-primary);
+}
+
+.aether-callout--info {
+  border-left-color: var(--callout-info);
+  background-color: var(--callout-info-bg);
+}
+.aether-callout--info .aether-callout__label {
+  color: var(--callout-info);
+}
+
+.aether-callout--tip {
+  border-left-color: var(--callout-tip);
+  background-color: var(--callout-tip-bg);
+}
+.aether-callout--tip .aether-callout__label {
+  color: var(--callout-tip);
+}
+
+.aether-callout--warning {
+  border-left-color: var(--callout-warning);
+  background-color: var(--callout-warning-bg);
+}
+.aether-callout--warning .aether-callout__label {
+  color: var(--callout-warning);
+}
+
+.aether-callout--danger {
+  border-left-color: var(--callout-danger);
+  background-color: var(--callout-danger-bg);
+}
+.aether-callout--danger .aether-callout__label {
+  color: var(--callout-danger);
+}
+
+/* Images */
+.aether-prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.75rem auto;
+  border-radius: 6px;
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-slab);
+}
+
+.aether-prose em > img {
+  margin-bottom: 0.5rem;
+}
+
+/* Responsive Tables */
+.aether-table-wrap,
+.aether-prose table {
+  width: 100%;
+  max-width: 100%;
+}
+
+.aether-prose table {
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  background-color: var(--bg-slab);
+}
+
+.aether-prose thead {
+  background-color: var(--bg-slab-elevated);
+}
+
+.aether-prose th {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  text-align: left;
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--border-hairline);
+  white-space: nowrap;
+}
+
+.aether-prose td {
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--border-hairline);
+  color: var(--text-primary);
+  vertical-align: top;
+}
+
+.aether-prose tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Mermaid Diagrams */
+.mermaid-block {
+  margin: 1.75rem 0;
+  padding: 1.15rem;
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  background-color: var(--bg-slab);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mermaid-block pre.mermaid {
+  margin: 0;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.mermaid-block svg {
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}

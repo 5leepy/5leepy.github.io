@@ -1,0 +1,101 @@
+---
+import OsShell from '../layouts/OsShell.astro';
+import { SITE_CONFIG } from '../config/site';
+
+const tokens = [
+  { name: '--bg-canvas', role: 'Workspace Canvas' },
+  { name: '--bg-slab', role: 'Primary Slab / Reader Surface' },
+  { name: '--bg-slab-elevated', role: 'Elevated Bar / Code Header' },
+  { name: '--border-hairline', role: 'Structural Hairline Border' },
+  { name: '--text-primary', role: 'Primary Ink (>= 7:1)' },
+  { name: '--text-secondary', role: 'Secondary Ink' },
+  { name: '--text-muted', role: 'Telemetry / Metadata Ink' },
+  { name: '--accent-primary', role: 'Optical Signal Accent' },
+];
+---
+
+<OsShell
+  title="Design System"
+  description="5LEEPY // AETHER live token & typography kitchen sink"
+  breadcrumb="~/design-system"
+  activeModule="logs"
+  noindex={true}
+>
+  <div data-pagefind-ignore class="space-y-10">
+    <section class="aether-slab p-6 sm:p-8 space-y-3">
+      <div class="aether-scan-bar" aria-hidden="true"></div>
+      <div class="font-mono text-xs uppercase tracking-widest text-[var(--accent-primary-ink)]">
+        Design System as Code · Single Source of Truth
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+        {SITE_CONFIG.osName} Token Matrix
+      </h1>
+      <p class="text-sm text-[var(--text-secondary)] max-w-2xl leading-relaxed">
+        Halaman internal untuk memvalidasi kontras Dark &amp; Light mode, ritme tipografi bacaan (<code class="font-mono text-xs">17px / 1.78 / 68ch</code>), sudut chamfered slab, dan seluruh varian callout langsung dari CSS produksi.
+      </p>
+    </section>
+
+    <!-- Color Tokens -->
+    <section class="space-y-3">
+      <h2 class="font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]">01 // Surface &amp; Ink Tokens</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {tokens.map((t) => (
+          <div class="aether-slab-framed p-3.5 space-y-2">
+            <div
+              class="h-12 w-full rounded border border-[var(--border-hairline)]"
+              style={`background-color: var(${t.name});`}
+            ></div>
+            <div class="font-mono text-xs font-semibold text-[var(--text-primary)]">{t.name}</div>
+            <div class="text-xs text-[var(--text-secondary)]">{t.role}</div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Category Aura Palette -->
+    <section class="space-y-3">
+      <h2 class="font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]">02 // Dynamic Topic Auras</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {Object.values(SITE_CONFIG.categoryAuras).map((a) => (
+          <div class="aether-slab-framed p-3.5 flex items-center gap-3">
+            <span class="w-4 h-4 rounded-full shrink-0" style={`background-color: ${a.color};`}></span>
+            <div>
+              <div class="text-xs font-semibold text-[var(--text-primary)]">{a.label}</div>
+              <div class="font-mono text-[11px] text-[var(--text-muted)]">{a.color}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Readability & Callouts -->
+    <section class="space-y-4">
+      <h2 class="font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]">03 // Prose &amp; Callouts</h2>
+      <div class="aether-slab-framed p-6 sm:p-8">
+        <article class="aether-prose">
+          <h2>Ritme Bacaan Ideal untuk Artikel Teknis</h2>
+          <p>
+            Paragraf ini menggunakan <strong>Plus Jakarta Sans</strong> pada ukuran <code>17px</code> (desktop) dan <code>16px</code> (mobile) dengan <code>line-height: 1.78</code> serta lebar kolom maksimum <code>68ch</code>. Tujuannya sederhana: karakter OS tetap terasa kuat di bingkai luar, tapi mata tetap santai membaca 10 menit penuh.
+          </p>
+
+          <aside class="aether-callout aether-callout--info">
+            <div class="aether-callout__label">Catatan</div>
+            <div class="aether-callout__body"><p>Ini varian callout <code>info</code> hasil konversi otomatis dari sintaks Chirpy lama maupun GFM.</p></div>
+          </aside>
+          <aside class="aether-callout aether-callout--tip">
+            <div class="aether-callout__label">Tips</div>
+            <div class="aether-callout__body"><p>Varian <code>tip</code> menyoroti praktik terbaik atau jalan pintas yang langsung berguna.</p></div>
+          </aside>
+          <aside class="aether-callout aether-callout--warning">
+            <div class="aether-callout__label">Perhatian</div>
+            <div class="aether-callout__body"><p>Varian <code>warning</code> mengingatkan jebakan konfigurasi sebelum kejadian.</p></div>
+          </aside>
+          <aside class="aether-callout aether-callout--danger">
+            <div class="aether-callout__label">Penting</div>
+            <div class="aether-callout__body"><p>Varian <code>danger</code> untuk peringatan kritis yang berisiko merusak data atau jaringan.</p></div>
+          </aside>
+        </article>
+      </div>
+    </section>
+  </div>
+</OsShell>

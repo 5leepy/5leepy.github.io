@@ -1,0 +1,139 @@
+---
+import { SITE_CONFIG } from '../../config/site';
+import { getLabels } from '../../config/labels';
+
+const labels = getLabels(SITE_CONFIG.lang);
+---
+
+<div
+  id="aether-wakeup"
+  role="dialog"
+  aria-modal="true"
+  aria-label={SITE_CONFIG.osName}
+  data-state="idle"
+  class="fixed inset-0 z-[100] hidden items-center justify-center p-6 bg-[var(--bg-canvas)] transition-opacity duration-300"
+>
+  <div class="w-full max-w-md space-y-6 font-mono">
+    <div class="flex items-center justify-between text-[11px] tracking-[0.14em] text-[var(--text-muted)]">
+      <span>{labels.wakeup.tag}</span>
+      <button
+        type="button"
+        id="aether-wakeup-skip"
+        class="px-2 py-0.5 border border-[var(--border-hairline)] rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent-primary)] transition-colors cursor-pointer"
+      >
+        {labels.common.skipBoot}
+      </button>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <div
+        class="w-7 h-7 rotate-45 border-2 shrink-0"
+        style="border-color: var(--accent-primary);"
+        aria-hidden="true"
+      ></div>
+      <div>
+        <div class="text-lg font-bold tracking-[0.16em] text-[var(--text-primary)]">
+          {SITE_CONFIG.osName}
+        </div>
+        <div class="text-xs text-[var(--text-muted)] mt-0.5">
+          {SITE_CONFIG.osVersion} · {SITE_CONFIG.tagline}
+        </div>
+      </div>
+    </div>
+
+    <div id="aether-wakeup-lines" class="space-y-1.5 text-xs text-[var(--text-secondary)] min-h-[5.5rem]"></div>
+
+    <div class="space-y-2">
+      <div class="h-1 w-full bg-[var(--bg-slab-elevated)] overflow-hidden rounded-full">
+        <div
+          id="aether-wakeup-bar"
+          class="h-full transition-all duration-200"
+          style="width: 0%; background-color: var(--accent-primary);"
+        ></div>
+      </div>
+      <div class="text-[11px] text-[var(--text-muted)]">
+        {labels.wakeup.footer}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script is:inline define:vars={{ bootLines: labels.wakeup.lines }}>
+  (function () {
+    var timers = [];
+    var overlay = document.getElementById('aether-wakeup');
+    var linesEl = document.getElementById('aether-wakeup-lines');
+    var barEl = document.getElementById('aether-wakeup-bar');
+    var skipBtn = document.getElementById('aether-wakeup-skip');
+    if (!overlay || !linesEl || !barEl) return;
+
+    function clearTimers() {
+      while (timers.length) clearTimeout(timers.pop());
+    }
+
+    function hideBoot() {
+      clearTimers();
+      overlay.style.opacity = '0';
+      timers.push(
+        setTimeout(function () {
+          overlay.classList.add('hidden');
+          overlay.classList.remove('flex');
+          overlay.style.opacity = '1';
+        }, 220)
+      );
+      try {
+        sessionStorage.setItem('aether_booted', '1');
+      } catch (_) {}
+    }
+
+    function startBoot() {
+      clearTimers();
+      linesEl.innerHTML = '';
+      barEl.style.width = '0%';
+      overlay.style.opacity = '1';
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+
+      var schedule = [
+        [40, 28],
+        [240, 58],
+        [460, 86],
+        [680, 100],
+      ];
+
+      bootLines.forEach(function (text, i) {
+        var pair = schedule[i] || [i * 200, 100];
+        timers.push(
+          setTimeout(function () {
+            var row = document.createElement('div');
+            row.innerHTML = '<span style="color: var(--callout-tip);">[OK]</span> ' + text;
+            linesEl.appendChild(row);
+            barEl.style.width = pair[1] + '%';
+          }, pair[0])
+        );
+      });
+
+      timers.push(setTimeout(hideBoot, 920));
+    }
+
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var alreadyBooted = false;
+    try {
+      alreadyBooted = sessionStorage.getItem('aether_booted') === '1';
+    } catch (_) {}
+
+    if (!reduced && !alreadyBooted) {
+      startBoot();
+    }
+
+    if (skipBtn) skipBtn.addEventListener('click', hideBoot);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !overlay.classList.contains('hidden')) {
+        hideBoot();
+      }
+    });
+    window.addEventListener('aether:reboot', function () {
+      if (!reduced) startBoot();
+    });
+  })();
+</script>

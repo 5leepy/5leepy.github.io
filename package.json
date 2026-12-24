@@ -1,0 +1,50 @@
+{
+  "name": "5leepy-aether-blog",
+  "type": "module",
+  "version": "2.0.0",
+  "private": true,
+  "description": "5LEEPY // AETHER — Config-driven, readability-first OS-inspired Astro blog for 5leepy.github.io",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build && npx pagefind --site dist",
+    "preview": "astro preview",
+    "astro": "astro",
+    "check": "astro check",
+    "test": "vitest run",
+    "verify:dist": "node scripts/verify-dist.mjs"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.3.14",
+    "@astrojs/react": "^4.4.2",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource/jetbrains-mono": "^5.2.0",
+    "@fontsource/plus-jakarta-sans": "^5.2.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^5.18.2",
+    "astro-expressive-code": "^0.44.4",
+    "cmdk": "^1.1.1",
+    "lucide-react": "^1.96.0",
+    "mermaid": "^11.12.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "satori": "^0.67.1",
+    "tailwindcss": "^4.3.5",
+    "unist-util-visit": "^5.2.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "pagefind": "^1.6.0",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
+    "rehype-stringify": "^10.0.1",
+    "typescript": "^5.9.3",
+    "unified": "^11.0.5",
+    "vitest": "^3.2.4"
+  }
+}

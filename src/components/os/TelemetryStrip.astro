@@ -1,0 +1,104 @@
+---
+import { SITE_CONFIG } from '../../config/site';
+import { getLabels } from '../../config/labels';
+import ControlCenter from './ControlCenter.tsx';
+
+interface Props {
+  breadcrumb?: string;
+  focusable?: boolean;
+}
+
+const { breadcrumb = '~/logs', focusable = false } = Astro.props;
+const labels = getLabels(SITE_CONFIG.lang);
+---
+
+<header
+  class="fixed top-0 left-0 right-0 h-[var(--telemetry-height)] z-40 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/92 backdrop-blur-md px-3 sm:px-4 flex items-center justify-between gap-3"
+>
+  <!-- Left: OS Brand & Breadcrumb Path -->
+  <div class="flex items-center gap-2.5 min-w-0">
+    <a
+      href="/"
+      class="flex items-center gap-2 shrink-0 group focus-visible:outline-offset-4"
+      aria-label={`${SITE_CONFIG.osName} — ${SITE_CONFIG.title}`}
+    >
+      <span
+        class="w-2.5 h-2.5 rotate-45 inline-block transition-transform duration-300 group-hover:rotate-90"
+        style="background-color: var(--aura-color);"
+        aria-hidden="true"
+      ></span>
+      <span class="font-mono text-xs font-semibold tracking-[0.14em] text-[var(--text-primary)]">
+        {SITE_CONFIG.osName}
+      </span>
+    </a>
+    <span class="hidden sm:inline font-mono text-xs text-[var(--border-strong)]" aria-hidden="true">/</span>
+    <span class="hidden sm:inline font-mono text-xs text-[var(--text-muted)] truncate">
+      {breadcrumb}
+    </span>
+  </div>
+
+  <!-- Right: Utility Controls -->
+  <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+    {focusable ? (
+      <button
+        type="button"
+        id="aether-focus-btn"
+        aria-pressed="false"
+        title="Focus Mode (F)"
+        class="flex items-center gap-1.5 px-2 py-1 text-xs font-mono rounded border border-[var(--border-hairline)] bg-[var(--bg-slab)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+        </svg>
+        <span class="hidden sm:inline" data-focus-label>{labels.common.focusMode}</span>
+      </button>
+    ) : null}
+
+    <button
+      type="button"
+      id="aether-cmdk-btn"
+      aria-label={labels.common.searchTrigger}
+      title="Search (Ctrl+K)"
+      class="flex items-center gap-2 px-2.5 py-1 text-xs font-mono rounded border border-[var(--border-hairline)] bg-[var(--bg-slab)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+    >
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <span class="hidden sm:inline">{labels.common.searchTrigger}</span>
+      <kbd class="hidden md:inline-block px-1 py-px text-[10px] rounded border border-[var(--border-hairline)] text-[var(--text-muted)]">
+        Ctrl+K
+      </kbd>
+    </button>
+
+    <ControlCenter
+      client:load
+      lang={SITE_CONFIG.lang}
+      soundFeatureEnabled={SITE_CONFIG.features.sound}
+      wakeupFeatureEnabled={SITE_CONFIG.features.wakeup}
+    />
+  </div>
+</header>
+
+<script>
+  function bindTelemetry() {
+    const cmdkBtn = document.getElementById('aether-cmdk-btn');
+    if (cmdkBtn && !cmdkBtn.dataset.bound) {
+      cmdkBtn.dataset.bound = '1';
+      cmdkBtn.addEventListener('click', () => {
+        window.dispatchEvent(new CustomEvent('aether:open-cmdk'));
+      });
+    }
+
+    const focusBtn = document.getElementById('aether-focus-btn');
+    if (focusBtn && !focusBtn.dataset.bound) {
+      focusBtn.dataset.bound = '1';
+      focusBtn.addEventListener('click', () => {
+        window.dispatchEvent(new CustomEvent('aether:toggle-focus'));
+      });
+    }
+  }
+
+  bindTelemetry();
+  document.addEventListener('astro:page-load', bindTelemetry);
+</script>

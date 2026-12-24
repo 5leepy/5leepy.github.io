@@ -1,0 +1,76 @@
+---
+import { SITE_CONFIG, getEnabledModules, type OsModuleDefinition } from '../../config/site';
+import { getLabels } from '../../config/labels';
+
+interface Props {
+  activeModule?: OsModuleDefinition['id'];
+}
+
+const { activeModule = 'logs' } = Astro.props;
+const modules = getEnabledModules(SITE_CONFIG);
+const labels = getLabels(SITE_CONFIG.lang);
+---
+
+<!-- Desktop Left Orbital Rail -->
+<aside
+  aria-label="Navigasi modul OS"
+  class="aether-focus-hide hidden md:flex fixed left-0 top-[var(--telemetry-height)] bottom-0 w-[var(--rail-width)] z-30 flex-col items-center justify-between py-5 border-r border-[var(--border-hairline)] bg-[var(--bg-canvas)]/90 backdrop-blur-sm"
+>
+  <nav class="flex flex-col items-center gap-2.5 w-full px-2">
+    {modules.map((mod) => {
+      const isActive = activeModule === mod.id;
+      return (
+        <a
+          href={mod.href}
+          aria-current={isActive ? 'page' : undefined}
+          class={`aether-slab aether-slab-sm w-full py-2.5 px-1 flex flex-col items-center justify-center gap-0.5 text-center font-mono transition-colors ${
+            isActive
+              ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary-ink)]'
+              : 'border-transparent bg-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-slab)] hover:border-[var(--border-hairline)]'
+          }`}
+          style={isActive ? 'border-color: var(--accent-primary);' : undefined}
+        >
+          <span class="text-[11px] font-semibold tracking-wider leading-none">{mod.code}</span>
+          <span class="text-[10px] tracking-[0.08em] leading-none mt-1">{labels.modules[mod.labelKey]}</span>
+        </a>
+      );
+    })}
+  </nav>
+
+  <!-- Subtle precision tick marks at rail base -->
+  <div class="flex flex-col items-center gap-2 text-[var(--text-muted)] select-none" aria-hidden="true">
+    <div class="flex flex-col gap-1.5 items-center opacity-50">
+      <span class="w-4 h-px bg-current"></span>
+      <span class="w-2.5 h-px bg-current"></span>
+      <span class="w-4 h-px bg-current"></span>
+      <span class="w-2.5 h-px bg-current"></span>
+    </div>
+    <span class="font-mono text-[10px] tracking-widest opacity-70">{SITE_CONFIG.osVersion}</span>
+  </div>
+</aside>
+
+<!-- Mobile Compact Bottom Bar -->
+<nav
+  aria-label="Navigasi modul mobile"
+  class="aether-focus-hide md:hidden fixed left-0 right-0 bottom-0 z-30 border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)]/95 backdrop-blur-md px-2 py-1.5"
+>
+  <div class="flex items-center justify-around gap-1 max-w-md mx-auto">
+    {modules.map((mod) => {
+      const isActive = activeModule === mod.id;
+      return (
+        <a
+          href={mod.href}
+          aria-current={isActive ? 'page' : undefined}
+          class={`flex-1 py-1.5 px-1 rounded flex flex-col items-center justify-center gap-0.5 font-mono transition-colors ${
+            isActive
+              ? 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary-ink)]'
+              : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+          }`}
+        >
+          <span class="text-[10px] font-semibold leading-none">{mod.code}</span>
+          <span class="text-[10px] tracking-wider leading-none">{labels.modules[mod.labelKey]}</span>
+        </a>
+      );
+    })}
+  </div>
+</nav>
