@@ -151,7 +151,7 @@ export const SITE_CONFIG: SiteConfig = {
     inputPosition: 'bottom',
     lang: 'id',
   },
-  defaultOgImage: '/assets/img/social-preview-blog.png',
+  defaultOgImage: '/og/default.png',
   defaultAura: '#38BDF8',
   features: {
     wakeup: true,

@@ -33,18 +33,21 @@ const STATUS_META: Record<
 > = {
   online: {
     label: 'ONLINE',
-    dotColor: '#10B981',
-    badgeClass: 'border-[#10B981]/40 bg-[#10B981]/10 text-[#10B981]',
+    dotColor: 'var(--status-online)',
+    badgeClass:
+      'border-[var(--status-online-border)] bg-[var(--status-online-bg)] text-[var(--status-online)]',
   },
   native: {
     label: 'NATIVE',
-    dotColor: '#38BDF8',
-    badgeClass: 'border-[var(--accent-primary)]/40 bg-[var(--accent-primary-soft)] text-[var(--accent-primary-ink)]',
+    dotColor: 'var(--accent-primary)',
+    badgeClass:
+      'border-[var(--accent-primary)]/40 bg-[var(--accent-primary-soft)] text-[var(--accent-primary-ink)]',
   },
   container: {
     label: 'DOCKER',
-    dotColor: '#818CF8',
-    badgeClass: 'border-[#818CF8]/40 bg-[#818CF8]/10 text-[#818CF8]',
+    dotColor: 'var(--status-container)',
+    badgeClass:
+      'border-[var(--status-container-border)] bg-[var(--status-container-bg)] text-[var(--status-container)]',
   },
 };
 
@@ -320,7 +323,7 @@ export default function HomelabMap({ nodes, edges, relatedPosts }: HomelabMapPro
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-[var(--border-hairline)]">
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-                <span className="text-[#10B981] uppercase tracking-wider">{selectedNode.group}</span>
+                <span className="text-[var(--status-online)] uppercase tracking-wider">{selectedNode.group}</span>
                 {selectedNode.port ? (
                   <>
                     <span className="text-[var(--border-strong)]">/</span>
@@ -355,7 +358,7 @@ export default function HomelabMap({ nodes, edges, relatedPosts }: HomelabMapPro
                 href={selectedNode.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-[var(--border-strong)] bg-[var(--bg-slab-elevated)] text-xs font-mono text-[var(--text-primary)] hover:border-[#10B981] hover:text-[#10B981] transition-colors"
+                className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-[var(--border-strong)] bg-[var(--bg-slab-elevated)] text-xs font-mono text-[var(--text-primary)] hover:border-[var(--status-online)] hover:text-[var(--status-online)] transition-colors"
               >
                 <span>Upstream Docs</span>
                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -373,7 +376,7 @@ export default function HomelabMap({ nodes, edges, relatedPosts }: HomelabMapPro
                 <ul className="space-y-2 text-sm text-[var(--text-secondary)]">
                   {selectedNode.details.map((item) => (
                     <li key={item} className="flex items-start gap-2">
-                      <span className="font-mono text-[#10B981] mt-0.5" aria-hidden="true">
+                      <span className="font-mono text-[var(--status-online)] mt-0.5" aria-hidden="true">
                         ›
                       </span>
                       <span>{item}</span>
@@ -399,7 +402,7 @@ export default function HomelabMap({ nodes, edges, relatedPosts }: HomelabMapPro
                           onClick={() => handleSelect(peerId)}
                           className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-xs font-mono text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                         >
-                          <span className="text-[#10B981]">{direction}</span>
+                          <span className="text-[var(--status-online)]">{direction}</span>
                           <span>{peer?.name ?? peerId}</span>
                           <span className="text-[var(--text-muted)]">({edge.label})</span>
                         </button>
@@ -423,14 +426,14 @@ export default function HomelabMap({ nodes, edges, relatedPosts }: HomelabMapPro
                       <a
                         key={slug}
                         href={`/posts/${slug}/`}
-                        className="group block p-3 rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)] hover:border-[#10B981] transition-colors"
+                        className="group block p-3 rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)] hover:border-[var(--status-online)] transition-colors"
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <span className="text-sm font-medium text-[var(--text-primary)] group-hover:text-[#10B981] transition-colors">
+                          <span className="text-sm font-medium text-[var(--text-primary)] group-hover:text-[var(--status-online)] transition-colors">
                             {post ? post.title : slug}
                           </span>
                           <ArrowUpRight
-                            className="w-4 h-4 shrink-0 text-[var(--text-muted)] group-hover:text-[#10B981] transition-colors"
+                            className="w-4 h-4 shrink-0 text-[var(--text-muted)] group-hover:text-[var(--status-online)] transition-colors"
                             aria-hidden="true"
                           />
                         </div>

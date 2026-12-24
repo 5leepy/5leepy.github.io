@@ -32,10 +32,10 @@ for (const post of posts) {
     <section class="aether-slab p-5 sm:p-7 space-y-4">
       <div class="aether-scan-bar" aria-hidden="true"></div>
       <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-        <span class="uppercase tracking-widest text-[#10B981]">
+        <span class="uppercase tracking-widest text-[var(--status-online)]">
           NODE // {HOMELAB_CONFIG.hostname}
         </span>
-        <span class="px-2 py-0.5 rounded border border-[#10B981]/40 bg-[#10B981]/10 text-[#10B981]">
+        <span class="px-2 py-0.5 rounded border border-[var(--status-online-border)] bg-[var(--status-online-bg)] text-[var(--status-online)]">
           {HOMELAB_CONFIG.powerProfile}
         </span>
       </div>

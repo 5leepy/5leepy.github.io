@@ -24,7 +24,8 @@ Blog ini saya pakai sebagai *logbook* santai untuk menyimpan catatan ngoprek seh
 
 ## Stack
 
-- **Generator & Theme:** Jekyll 4.4 + [Chirpy](https://github.com/cotes2020/jekyll-theme-chirpy) 7.6
+- **Framework & Desain:** Astro 5 + Tailwind CSS v4 + React Islands (`5LEEPY // AETHER`, config-driven lewat `src/config/`)
+- **Kode, Pencarian & OG:** Expressive Code, [Pagefind](https://pagefind.app/), Mermaid, & auto OG card (Satori)
 - **Hosting & Deploy:** GitHub Pages + GitHub Actions ([`pages-deploy.yml`](.github/workflows/pages-deploy.yml))
 - **Komentar & Analitik:** [Giscus](https://giscus.app/) (GitHub Discussions), Google Analytics, & [GoatCounter](https://www.goatcounter.com/)
 

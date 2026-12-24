@@ -99,7 +99,7 @@ const ID_LABELS: UiLabels = {
     tag: 'OPTICAL INIT // SESSION BOOT',
     lines: [
       'Mounting static Astro kernel...',
-      'Syncing ThinkPad E14 declarative node...',
+      'Syncing declarative homelab node...',
       'Indexing field logs & reading surface...',
       'AETHER ready.',
     ],

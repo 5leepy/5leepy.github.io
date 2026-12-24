@@ -122,16 +122,16 @@ const categoryFilters = orderedCategoryNames.map((name) => ({
     <!-- Topic Filter Bar + Logbook Feed -->
     <section class="space-y-4" aria-labelledby="logs-feed-heading">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2.5 shrink-0">
           <h2
             id="logs-feed-heading"
-            class="font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]"
+            class="font-mono text-xs uppercase tracking-widest text-[var(--text-muted)] whitespace-nowrap"
           >
             FIELD LOGS
           </h2>
           <span
             id="aether-filter-count"
-            class="font-mono-meta text-xs px-2 py-0.5 rounded border border-[var(--border-hairline)] bg-[var(--bg-slab)] text-[var(--text-secondary)]"
+            class="font-mono-meta text-xs px-2 py-0.5 rounded border border-[var(--border-hairline)] bg-[var(--bg-slab)] text-[var(--text-secondary)] whitespace-nowrap shrink-0"
           >
             {labels.common.postsCount(posts.length)}
           </span>

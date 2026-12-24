@@ -25,6 +25,14 @@
   --aura-color: #38BDF8;
   --aura-opacity: 0.085;
 
+  /* Semantic Status Ink (WCAG AA+ verified) */
+  --status-online: #34D399;
+  --status-online-bg: rgba(16, 185, 129, 0.12);
+  --status-online-border: rgba(16, 185, 129, 0.35);
+  --status-container: #A5B4FC;
+  --status-container-bg: rgba(129, 140, 248, 0.14);
+  --status-container-border: rgba(129, 140, 248, 0.35);
+
   /* Semantic Callouts */
   --callout-info: #38BDF8;
   --callout-info-bg: rgba(56, 189, 248, 0.09);
@@ -75,13 +83,21 @@
   /* Slightly gentler aura on ceramic paper */
   --aura-opacity: 0.065;
 
-  /* Semantic Callouts */
-  --callout-info: #0284C7;
-  --callout-info-bg: rgba(2, 132, 199, 0.08);
-  --callout-tip: #059669;
-  --callout-tip-bg: rgba(5, 150, 105, 0.08);
-  --callout-warning: #B45309;
-  --callout-warning-bg: rgba(180, 83, 9, 0.08);
+  /* Semantic Status Ink (WCAG AA+ verified on ceramic paper) */
+  --status-online: #047857;
+  --status-online-bg: rgba(4, 120, 87, 0.09);
+  --status-online-border: rgba(4, 120, 87, 0.32);
+  --status-container: #4338CA;
+  --status-container-bg: rgba(67, 56, 202, 0.09);
+  --status-container-border: rgba(67, 56, 202, 0.32);
+
+  /* Semantic Callouts (darkened for >= 4.5:1 on tinted #FAF9F6) */
+  --callout-info: #0369A1;
+  --callout-info-bg: rgba(3, 105, 161, 0.08);
+  --callout-tip: #047857;
+  --callout-tip-bg: rgba(4, 120, 87, 0.08);
+  --callout-warning: #92400E;
+  --callout-warning-bg: rgba(146, 64, 14, 0.08);
   --callout-danger: #BE123C;
   --callout-danger-bg: rgba(190, 18, 60, 0.08);
 }

@@ -29,6 +29,7 @@ export interface CommandPaletteNote {
 }
 
 export interface CommandPaletteProps {
+  osName: string;
   modules: OsModuleDefinition[];
   posts: CommandPalettePost[];
   notes: CommandPaletteNote[];
@@ -66,6 +67,7 @@ function stripHtmlTags(html: string): string {
 }
 
 export default function CommandPalette({
+  osName,
   modules,
   posts,
   notes,
@@ -125,10 +127,8 @@ export default function CommandPalette({
       setLoadingPagefind(true);
       try {
         if (!pagefindRef.current) {
-          const dynamicImport = new Function('p', 'return import(p)') as (
-            p: string
-          ) => Promise<PagefindModule>;
-          const mod = await dynamicImport('/pagefind/pagefind.js');
+          const pagefindUrl = '/pagefind/pagefind.js';
+          const mod = (await import(/* @vite-ignore */ pagefindUrl)) as PagefindModule;
           if (mod.init) await mod.init();
           pagefindRef.current = mod;
           setPagefindUnavailable(false);
@@ -314,7 +314,7 @@ export default function CommandPalette({
     <Command.Dialog
       open={open}
       onOpenChange={setOpen}
-      label="5LEEPY // AETHER Command Palette"
+      label={`${osName} Command Palette`}
       shouldFilter={false}
       loop={true}
       overlayClassName="fixed inset-0 z-[90] bg-[var(--bg-canvas)]/75 backdrop-blur-sm"

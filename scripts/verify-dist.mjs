@@ -63,14 +63,17 @@ function main() {
     }
   }
 
-  // 2. Verify OG images exist for all 8 posts
+  // 2. Verify OG images exist for default + all 8 posts
   const ogDir = path.join(distDir, 'og');
   if (!fs.existsSync(ogDir)) {
     errors.push('Missing dist/og/ directory');
   } else {
+    if (!fs.existsSync(path.join(ogDir, 'default.png'))) {
+      errors.push('Missing dist/og/default.png');
+    }
     const pngs = fs.readdirSync(ogDir).filter((f) => f.endsWith('.png'));
-    if (pngs.length < 8) {
-      errors.push(`Expected at least 8 OG PNGs in dist/og/, found ${pngs.length}`);
+    if (pngs.length < 9) {
+      errors.push(`Expected at least 9 OG PNGs in dist/og/ (8 posts + default), found ${pngs.length}`);
     }
   }
 
@@ -119,14 +122,13 @@ function main() {
   }
 
   // 4. Verify direct post pages do NOT mount WakeUpOverlay
-  const samplePostPath = path.join(
-    distDir,
-    'posts/berhenti-koleksi-template-prompt-perbanyak-konteks-siapkan-rem-darurat/index.html'
+  const postHtmlFiles = htmlFiles.filter((f) =>
+    path.relative(distDir, f).startsWith(`posts${path.sep}`)
   );
-  if (fs.existsSync(samplePostPath)) {
-    const postHtml = fs.readFileSync(samplePostPath, 'utf8');
+  for (const postFile of postHtmlFiles) {
+    const postHtml = fs.readFileSync(postFile, 'utf8');
     if (postHtml.includes('id="aether-wakeup"')) {
-      errors.push('WakeUpOverlay must NOT mount on direct post pages');
+      errors.push(`WakeUpOverlay must NOT mount on direct post page: ${path.relative(distDir, postFile)}`);
     }
   }
 

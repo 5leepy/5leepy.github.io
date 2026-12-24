@@ -46,7 +46,12 @@ export function getCategoryAura(category?: string): string {
 
 export function formatLogDate(date: Date, style: 'short' | 'iso' | 'long' = 'short'): string {
   if (style === 'iso') {
-    return date.toISOString().slice(0, 10);
+    return new Intl.DateTimeFormat('en-CA', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      timeZone: SITE_CONFIG.timezone,
+    }).format(date);
   }
   const locale = SITE_CONFIG.lang === 'id' ? 'id-ID' : 'en-US';
   return new Intl.DateTimeFormat(locale, {

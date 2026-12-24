@@ -126,14 +126,28 @@ const labels = getLabels(SITE_CONFIG.lang);
       startBoot();
     }
 
-    if (skipBtn) skipBtn.addEventListener('click', hideBoot);
-    document.addEventListener('keydown', function (e) {
+    if (typeof window.__aetherWakeupCleanup === 'function') {
+      window.__aetherWakeupCleanup();
+    }
+
+    function onKeyDown(e) {
       if (e.key === 'Escape' && !overlay.classList.contains('hidden')) {
         hideBoot();
       }
-    });
-    window.addEventListener('aether:reboot', function () {
+    }
+
+    function onReboot() {
       if (!reduced) startBoot();
-    });
+    }
+
+    if (skipBtn) skipBtn.addEventListener('click', hideBoot);
+    document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('aether:reboot', onReboot);
+
+    window.__aetherWakeupCleanup = function () {
+      clearTimers();
+      document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('aether:reboot', onReboot);
+    };
   })();
 </script>

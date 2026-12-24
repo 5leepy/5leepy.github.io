@@ -27,7 +27,7 @@ interface ArchiveRow {
 const yearGroups = new Map<number, ArchiveRow[]>();
 
 posts.forEach((post, idx) => {
-  const year = post.data.date.getUTCFullYear();
+  const year = Number(formatLogDate(post.data.date, 'iso').slice(0, 4));
   const logCode = `LOG.${String(posts.length - idx).padStart(2, '0')}`;
   const category = post.data.categories[0] ?? 'General';
   const row: ArchiveRow = {
@@ -112,7 +112,7 @@ const sortedYears = Array.from(yearGroups.keys()).sort((a, b) => b - a);
                       </span>
                     </div>
 
-                    <div class="flex items-center gap-3 pl-12 sm:pl-0 shrink-0 font-mono-meta text-xs text-[var(--text-muted)]">
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pl-12 sm:pl-0 sm:shrink-0 font-mono-meta text-xs text-[var(--text-muted)]">
                       <span class="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
                         <span
                           class="w-1.5 h-1.5 rounded-full shrink-0"

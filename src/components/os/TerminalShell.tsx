@@ -298,7 +298,7 @@ export default function TerminalShell({
     }
 
     if (normalized === 'homelab' || normalized === 'cd ~/homelab') {
-      appendOutput(trimmed, <div className="text-xs text-[#10B981]">Navigating to /homelab/ ...</div>);
+      appendOutput(trimmed, <div className="text-xs text-[var(--status-online)]">Navigating to /homelab/ ...</div>);
       window.location.href = '/homelab/';
       return;
     }
@@ -321,7 +321,7 @@ export default function TerminalShell({
         applyTheme(nextMode);
         appendOutput(
           trimmed,
-          <div className="text-xs text-[#10B981]">Tema diperbarui ke mode {nextMode}.</div>
+          <div className="text-xs text-[var(--status-online)]">Tema diperbarui ke mode {nextMode}.</div>
         );
       } else {
         appendOutput(
