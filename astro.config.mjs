@@ -8,7 +8,7 @@ import { remarkChirpyPrompts } from './src/plugins/remark-chirpy-prompts.mjs';
 import { remarkMermaidBlock } from './src/plugins/remark-mermaid-block.mjs';
 
 export default defineConfig({
-  site: 'https://5leepy.github.io',
+  site: 'https://blog.nadir.my.id',
   trailingSlash: 'always',
   output: 'static',
   integrations: [

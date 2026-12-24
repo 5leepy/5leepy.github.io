@@ -85,7 +85,7 @@ export const SITE_CONFIG: SiteConfig = {
   tagline: 'Logbook Ngoprek, Homelab, dan AI',
   description:
     'Logbook teknis seputar Windows & WSL, home lab Docker di laptop bekas, dan eksperimen workflow bersama AI coding agent.',
-  url: 'https://5leepy.github.io',
+  url: 'https://blog.nadir.my.id',
   location: 'Surabaya, ID',
   author: {
     name: 'Nadir Nahdi',

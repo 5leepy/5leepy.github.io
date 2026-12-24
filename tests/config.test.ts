@@ -5,7 +5,7 @@ import { getLabels } from '../src/config/labels';
 
 describe('SITE_CONFIG & feature flags', () => {
   it('preserves legacy site metadata, analytics, and Giscus IDs', () => {
-    expect(SITE_CONFIG.url).toBe('https://5leepy.github.io');
+    expect(SITE_CONFIG.url).toBe('https://blog.nadir.my.id');
     expect(SITE_CONFIG.giscus.repo).toBe('5leepy/5leepy.github.io');
     expect(SITE_CONFIG.giscus.repoId).toBe('R_kgDOPTssUw');
     expect(SITE_CONFIG.giscus.category).toBe('General');
